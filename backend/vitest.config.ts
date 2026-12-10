@@ -13,6 +13,11 @@ export default defineConfig({
     // Explicit imports over globals — a reader can always see where `describe` comes from.
     globals: false,
     env: testEnv ?? {},
+    // Test files run one at a time. Vitest parallelises files across workers by
+    // default, but they all share one Postgres database, so one file's resetDb()
+    // truncates tables out from under a test running in another. The alternative —
+    // a schema per worker — is not worth the machinery for a suite this size.
+    fileParallelism: false,
     // Applies migrations to the test database once, before any test file runs.
     globalSetup: ['tests/setup/global-setup.ts'],
     coverage: {
