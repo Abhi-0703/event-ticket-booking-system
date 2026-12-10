@@ -5,7 +5,7 @@ booking seats and cancelling bookings, with a React single-page app on top.
 
 Built for the Incubyte TDD kata.
 
-> **Status: in progress.** Phase 1 of 13 complete — see [plan.md](plan.md) for the build order
+> **Status: in progress.** Phase 2 of 13 complete — see [plan.md](plan.md) for the build order
 > and [progress.md](progress.md) for the running log.
 
 ---
@@ -94,6 +94,19 @@ _Documented endpoint by endpoint as each phase lands. The full planned surface i
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | `GET` | `/api/health` | — | Liveness probe. |
+| `POST` | `/api/auth/register` | — | Creates an account, returns `{ token, user }`. |
+| `POST` | `/api/auth/login` | — | Returns `{ token, user }`. |
+
+Protected endpoints expect `Authorization: Bearer <token>`.
+
+Every failure uses one envelope, so a client can branch on `error.code` and display
+`error.message`:
+
+```json
+{ "error": { "code": "EMAIL_TAKEN", "message": "An account with this email already exists." } }
+```
+
+Validation failures add a `details` array naming each offending field, for inline form errors.
 
 ---
 
@@ -108,12 +121,16 @@ _Added in Phase 12._
 _The full suite output and coverage figures are added in Phase 12. Current state:_
 
 ```
- ✓ tests/unit/config/env.test.ts        (10 tests)
- ✓ tests/integration/health.test.ts      (2 tests)
- ✓ tests/integration/db-harness.test.ts (10 tests)
+ ✓ tests/unit/config/env.test.ts               (10 tests)
+ ✓ tests/unit/lib/password.test.ts              (6 tests)
+ ✓ tests/unit/lib/jwt.test.ts                   (6 tests)
+ ✓ tests/integration/health.test.ts             (2 tests)
+ ✓ tests/integration/db-harness.test.ts        (10 tests)
+ ✓ tests/integration/auth.test.ts              (21 tests)
+ ✓ tests/integration/auth-middleware.test.ts   (15 tests)
 
- Test Files  3 passed (3)
-      Tests  22 passed (22)
+ Test Files  7 passed (7)
+      Tests  70 passed (70)
 ```
 
 ---

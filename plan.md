@@ -61,20 +61,25 @@ following test that finds the table empty. 22 tests passing.
 
 ---
 
-## Phase 2 — Authentication
+## Phase 2 — Authentication ✅
 
 **Goal:** register, log in, and protect a route.
 
-- [ ] **RED/GREEN** `POST /api/auth/register` — creates a user, hashes the password, returns token + user
-- [ ] Rejects duplicate email (409), weak/short password (400), malformed email (400)
-- [ ] Never returns `passwordHash` (explicit test)
-- [ ] **RED/GREEN** `POST /api/auth/login` — valid credentials return a token; wrong password and unknown email both return 401 with the *same* message (no user enumeration)
-- [ ] `authenticate` middleware: missing / malformed / expired / tampered token → 401
-- [ ] `requireAdmin` middleware: authenticated non-admin → 403
-- [ ] Registration always creates `USER` — no public route to `ADMIN` (explicit test)
-- [ ] **REFACTOR** extract `lib/password.ts`, `lib/jwt.ts`, `AppError` hierarchy + error middleware
+- [x] **RED/GREEN** `POST /api/auth/register` — creates a user, hashes the password, returns token + user
+- [x] Rejects duplicate email (409), weak/short password (400), malformed email (400)
+- [x] Never returns `passwordHash` (explicit test)
+- [x] **RED/GREEN** `POST /api/auth/login` — valid credentials return a token; wrong password and unknown email both return 401 with the *same* message (no user enumeration)
+- [x] `authenticate` middleware: missing / malformed / expired / tampered token → 401
+- [x] `requireAdmin` middleware: authenticated non-admin → 403
+- [x] Registration always creates `USER` — no public route to `ADMIN` (explicit test)
+- [x] **REFACTOR** extract `lib/password.ts`, `lib/jwt.ts`, `AppError` hierarchy + error middleware
 
-**Exit:** a protected probe route is reachable with a valid token and rejected without one.
+**Exit:** ✅ guards verified against a throwaway app: a valid token gets through, everything else is
+rejected with the right status. 70 tests passing.
+
+> **Beyond the brief:** emails are normalised to lower case, so capitalisation cannot create a second
+> account; the role is read from the database rather than the token, so a demotion takes effect
+> immediately; and validation errors name every offending field for inline form display.
 
 ---
 

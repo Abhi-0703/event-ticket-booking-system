@@ -12,6 +12,46 @@ Newest entry at the top. Each entry: date, phase, what changed, why it matters.
 
 ---
 
+## 2026-12-10 — Phase 2: authentication
+
+**Status:** done. 8 commits, 70 tests passing, typecheck and lint clean.
+
+Registration, login and the two route guards, in three red-green pairs. This phase also set the
+layering every later endpoint will follow: `route → validate(schema) → controller → service → prisma`,
+with services free of `req`/`res` so business rules stay testable without HTTP.
+
+**Decisions**
+
+- **The role is read from the database on every request, not from the token.** One primary-key lookup
+  buys correctness: a deleted account loses access immediately, and a demoted admin stops being an
+  admin at once rather than when their token expires. Two tests pin this down.
+- **`req.user` is a `PublicUser`, not the database row.** A handler that echoes it cannot leak a
+  password hash, because the hash was never attached.
+- **Login's two failure modes are byte-identical.** Wrong password and unknown email return the same
+  status and body, so the endpoint cannot be used to enumerate registered addresses. Tested by
+  comparing the two responses directly.
+- **Emails are normalised to lower case before validation.** Otherwise `Ada@example.com` and
+  `ada@example.com` would be two accounts, and a login would miss an existing one.
+- **`bcryptjs` over native `bcrypt`.** Pure JavaScript, so no node-gyp build step — and npm's
+  install-scripts gating is already skipping postinstall scripts in this project.
+- **Validation errors carry a `details` array** naming every offending field, so a form shows all its
+  messages in one round trip.
+- **`toPublicUser` is an allow-list, not a spread with the hash deleted.** A column added later stays
+  out of API responses until somebody chooses to expose it.
+
+**Problems hit**
+
+- **The Phase 1 test harness was quietly broken.** Adding a second database-backed test file produced
+  two failures that passed when their files ran alone — one of them a Phase 1 test that had been green
+  since it was written. Cause: Vitest parallelises test *files* across workers, but all workers share
+  one Postgres database, so one file's `resetDb()` truncated tables mid-test in another. Fixed with
+  `fileParallelism: false` and verified by running the suite repeatedly. Worth remembering: a green
+  suite is not proof of isolation until more than one file touches the database.
+
+**Next:** Phase 3 — events CRUD with the unique event code rule and admin guards.
+
+---
+
 ## 2026-12-10 — Phase 1: domain data model
 
 **Status:** done. 6 commits, 22 tests passing, typecheck and lint clean.

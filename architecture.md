@@ -110,6 +110,18 @@ A small `AppError` hierarchy (`ValidationError` 400, `UnauthorizedError` 401, `F
 { "error": { "code": "EVENT_CODE_TAKEN", "message": "An event with code CONF-2026 already exists." } }
 ```
 
+Validation failures add a `details` array naming every offending field, so a form can show all of its messages in one round trip instead of one per submission:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Some of the information you provided is not valid.",
+    "details": [{ "field": "email", "message": "Enter a valid email address." }]
+  }
+}
+```
+
 Unrecognised errors become a 500 with a generic message; the real error is logged, never returned. The frontend reads `error.code` for behaviour and `error.message` for display.
 
 ---
@@ -181,8 +193,11 @@ model Booking {
 - **Register** hashes the password with bcrypt (cost 10) and always creates a `USER`. There is no public path to `ADMIN`.
 - **Admins** are created by the seed script. The README publishes the seeded admin credentials so a reviewer can exercise the admin UI.
 - **Login** returns a JWT signed with `JWT_SECRET`, carrying `{ sub: userId, role }` and expiring in 7 days.
-- `authenticate` middleware parses `Authorization: Bearer <token>`, verifies it, and attaches `req.user`. `requireAdmin` runs after it and returns 403 for non-admins.
-- Password hashes never leave the service layer; every user-shaped response goes through an explicit mapper.
+- `authenticate` middleware parses `Authorization: Bearer <token>`, verifies it, **loads the user from the database**, and attaches `req.user`. `requireAdmin` runs after it and returns 403 for non-admins.
+- **The role comes from the database, not the token.** One primary-key lookup per request buys correctness: a deleted account loses access immediately and a changed role takes effect at once, instead of lingering until the token expires. A stale `role` claim is ignored.
+- `req.user` is typed as `PublicUser`, never the database row, so a handler that echoes it cannot leak a password hash.
+- Password hashes never leave the service layer; every user-shaped response goes through an explicit mapper (an allow-list, so new columns stay private by default).
+- Login answers a wrong password and an unknown email with byte-identical responses, so the endpoint cannot be used to discover which addresses have accounts.
 - The frontend stores the token in `localStorage` and attaches it in the API client. (Trade-off acknowledged: `httpOnly` cookies resist XSS better, but need CSRF handling and a same-site deployment story. Documented rather than silently chosen.)
 
 ---
@@ -218,8 +233,9 @@ Every validation failure throws **before** any write, so a rejected request prov
 | Unit | Vitest | Service business rules against fakes — validation, price maths, state transitions. Fast, no database. |
 | Integration | Vitest + Supertest | Real Express app against a real Postgres test database. Status codes, auth guards, error payloads, transactional behaviour. |
 
-- Tests run against `ticketing_test` in the same Docker Postgres container, migrated once before the suite.
+- Tests run against `ticketing_test`, migrated once before the suite by Vitest's global setup.
 - Each test file truncates all tables in a `beforeEach` helper — explicit state beats shared fixtures.
+- **Test files run sequentially** (`fileParallelism: false`). Vitest parallelises files across workers by default, but they share one database, so one file's `resetDb()` can truncate tables mid-test in another. A schema per worker would restore parallelism; it is not worth the machinery for a suite that finishes in two seconds.
 - Factory helpers (`createUser`, `createAdmin`, `createEvent`, `authHeaderFor`) keep tests about the rule under test rather than about setup.
 - Coverage is reported with `vitest --coverage` (v8) and pasted into the README as the required test report.
 
