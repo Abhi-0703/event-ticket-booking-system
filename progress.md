@@ -12,6 +12,47 @@ Newest entry at the top. Each entry: date, phase, what changed, why it matters.
 
 ---
 
+## 2026-12-11 — Phase 8: frontend foundation
+
+**Status:** done. 1 commit, build and lint clean, verified in a browser.
+
+Vite + React 19 + TypeScript + Tailwind 4, with the API client, session handling, route guards,
+shell and UI primitives every later screen builds on.
+
+**Decisions**
+
+- **No loading flag on the session.** `localStorage` is synchronous, so the stored session is restored
+  during the first render rather than in an effect. That removes the flash of a logged-out header on
+  every refresh, and any window in which a guard could redirect a signed-in user because their
+  session had not loaded yet. It also silenced a lint warning honestly instead of suppressing it.
+- **`api/client.ts` is the only place the app calls `fetch`.** It owns the base URL, the bearer
+  token, JSON handling, and translating the error envelope into an `ApiError` whose `fieldError()`
+  puts a validation message beside the input it belongs to.
+- **A 401 from any request clears the session**, through a handler the auth provider registers — so an
+  expired token logs the user out wherever they are. Login and register opt out: a 401 there means
+  "wrong password", not "session expired", and logging someone out mid-login would be nonsense.
+- **`useAsync` discards superseded results**, so changing a filter while a search is in flight cannot
+  let the stale response overwrite the newer one.
+- **`Modal` is built on the native `<dialog>`**, which provides focus trapping, Escape and the top
+  layer — all things a hand-rolled overlay gets subtly wrong.
+- **Login was built in this phase, not Phase 9.** The auth plumbing is the point of the phase and
+  cannot be verified without a way to sign in. Phase 9 keeps register.
+- **`.claude/` is git-ignored.** Editor tooling config is not part of the deliverable.
+
+**Problems hit**
+
+- The Vite template enables `erasableSyntaxOnly`, which rejects constructor parameter properties, so
+  `ApiError` declares its fields explicitly. The same strictness meant `EventSearchParams` had to be
+  a type alias rather than an interface to carry an implicit index signature.
+
+**Verified in a browser** against the seeded API: admin sees the Manage link and Admin badge; a
+regular user sees neither and a direct visit to `/admin/events` redirects to the dashboard; signed
+out, protected routes land on `/login`. Checked in light and dark, at desktop and 375px.
+
+**Next:** Phase 9 — register page and the events dashboard with search.
+
+---
+
 ## 2026-12-10 — Phase 7: backend hardening
 
 **Status:** done. 4 commits, 217 tests passing, 99.36% statements / 95.83% branches / 100% functions.

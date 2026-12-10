@@ -5,8 +5,9 @@ booking seats and cancelling bookings, with a React single-page app on top.
 
 Built for the Incubyte TDD kata.
 
-> **Status: in progress.** Phase 7 of 13 complete — **the backend is finished**: every endpoint
-> implemented, 217 tests passing at 99% statement coverage. The React frontend is next.
+> **Status: in progress.** Phase 8 of 13 complete — the backend is finished (every endpoint
+> implemented, 217 tests at 99% statement coverage), and the React app has its shell, session
+> handling and route guards. The screens are filled in next.
 > See [plan.md](plan.md) for the build order and [progress.md](progress.md) for the running log.
 
 ---
@@ -92,7 +93,19 @@ that has already finished, one free, and one down to its last four seats.
 
 ### 3. Run the frontend
 
-_Not yet built — arrives in Phase 8._
+In a second terminal, with the API already running:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173> and sign in with one of the demo accounts above.
+
+> The dev server pins port 5173, because that is the origin the backend allows through CORS.
+> If you need a different one, set `CORS_ORIGIN` in `backend/.env` and `VITE_API_URL` in
+> `frontend/.env` to match.
 
 ---
 

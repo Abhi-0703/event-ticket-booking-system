@@ -191,27 +191,36 @@ refusal, admin guard, add-seats, my bookings, cancel, double-cancel refusal, sea
 
 ---
 
-## Phase 8 — Frontend foundation
+## Phase 8 — Frontend foundation ✅
 
 **Goal:** a styled shell with working auth plumbing — no features yet.
 
-- [ ] Vite + React + TypeScript scaffold in `frontend/`
-- [ ] Tailwind configured; design tokens (colour, spacing, radius) in `index.css`
-- [ ] `api/client.ts`: base URL, `Authorization` header, JSON handling, `ApiError` from the error envelope
-- [ ] `AuthContext`: token + user, rehydrate from `localStorage`, `login` / `register` / `logout` / `isAdmin`; a 401 clears state and redirects
-- [ ] React Router with `ProtectedRoute` and `AdminRoute`
-- [ ] App shell: responsive header with nav, user menu, logout
-- [ ] Base components: `Button`, `Input`, `Select`, `Modal`, `Badge`, `Spinner`, `EmptyState`, `ErrorState`
-- [ ] `useAsync` hook giving every screen the same `{ data, loading, error, reload }`
+- [x] Vite + React + TypeScript scaffold in `frontend/`
+- [x] Tailwind configured; design tokens (colour, spacing, radius) in `index.css`
+- [x] `api/client.ts`: base URL, `Authorization` header, JSON handling, `ApiError` from the error envelope
+- [x] `AuthContext`: token + user, rehydrate from `localStorage`, `login` / `register` / `logout` / `isAdmin`; a 401 clears state and redirects
+- [x] React Router with `ProtectedRoute` and `AdminRoute`
+- [x] App shell: responsive header with nav, user menu, logout
+- [x] Base components: `Button`, `Input`, `Select`, `Modal`, `Badge`, `Spinner`, `EmptyState`, `ErrorState`
+- [x] `useAsync` hook giving every screen the same `{ data, loading, error, reload }`
 
-**Exit:** the app builds, routes guard correctly, and an unauthenticated visit to `/` lands on `/login`.
+**Exit:** ✅ verified in a browser against the seeded API — admin sees the Manage link and Admin badge,
+a regular user sees neither and is redirected away from `/admin/events`, and signed out every
+protected route lands on `/login`. Checked in light and dark, at desktop and 375px.
+
+> **Login was built here rather than in Phase 9**, because the auth plumbing cannot be verified
+> without it. Phase 9 keeps register and the redirect-after-login polish.
+>
+> **No loading flag.** `localStorage` is synchronous, so the session is restored during the first
+> render — removing the flash of a logged-out header on refresh and any chance of a guard
+> redirecting before the session loaded.
 
 ---
 
 ## Phase 9 — Auth screens & events dashboard
 
 - [ ] Register page: name, email, password, confirm; inline field errors; server errors surfaced
-- [ ] Login page; redirect to the originally requested route after success
+- [x] Login page; redirect to the originally requested route after success _(built in Phase 8)_
 - [ ] Events dashboard: responsive card grid — name, code, venue, category badge, date/time, price, seats left
 - [ ] Loading skeletons, empty state, error state with retry
 - [ ] Search & filter bar: text, category, date range, price range; debounced; clear-all; reflected in the URL query string so a filtered view is shareable and survives a refresh
