@@ -4,13 +4,9 @@ import { AuthProvider } from './auth/AuthProvider';
 import { AppShell } from './components/AppShell';
 import { AdminRoute, ProtectedRoute } from './routes/ProtectedRoute';
 import { LoginPage } from './pages/LoginPage';
-import {
-  AdminEventsPage,
-  BookingsPage,
-  EventsPage,
-  NotFoundPage,
-  RegisterPage,
-} from './pages/Placeholders';
+import { RegisterPage } from './pages/RegisterPage';
+import { EventsPage } from './pages/EventsPage';
+import { AdminEventsPage, BookingsPage, NotFoundPage } from './pages/Placeholders';
 
 /**
  * Routing and the session provider.

@@ -18,20 +18,12 @@ function ComingSoon({ title, phase }: { title: string; phase: string }) {
   );
 }
 
-export function EventsPage() {
-  return <ComingSoon title="Events" phase="Phase 9" />;
-}
-
 export function BookingsPage() {
   return <ComingSoon title="My bookings" phase="Phase 10" />;
 }
 
 export function AdminEventsPage() {
   return <ComingSoon title="Manage events" phase="Phase 11" />;
-}
-
-export function RegisterPage() {
-  return <ComingSoon title="Create an account" phase="Phase 9" />;
 }
 
 export function NotFoundPage() {
