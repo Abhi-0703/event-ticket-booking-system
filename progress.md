@@ -12,6 +12,38 @@ Newest entry at the top. Each entry: date, phase, what changed, why it matters.
 
 ---
 
+## 2026-12-10 — Phase 3: event catalogue
+
+**Status:** done. 2 commits, 111 tests passing, typecheck and lint clean.
+
+Create, list, update and delete for events, following the layering Phase 2 established. One large
+red-green pair: 39 expectations written first, then the schema, service, controller and routes.
+
+**Decisions**
+
+- **Event codes are upper-cased before validation**, mirroring the email decision. `conf-2026` and
+  `CONF-2026` name one event; treating them as different would let two events share a code in
+  everything but capitalisation.
+- **Seat counts are absent from the update schema.** They move through booking, cancellation and
+  add-seats, each of which keeps `seatsAvailable` consistent with the bookings that exist. Allowing
+  `PUT` to set them directly would make it trivial to put the two out of step. An update that
+  includes them succeeds and silently ignores them, because the schema strips undeclared keys.
+- **Deleting an event with confirmed bookings is refused (409 `EVENT_HAS_BOOKINGS`).** The foreign
+  key cascades, so the delete would silently destroy booking records. An admin who means it can
+  cancel the bookings first, leaving customer history intact. Beyond the brief, which says only
+  "Delete an event (Admin only)" — worth raising in the interview.
+- **Ticket prices serialise as fixed two-decimal strings** (`"149.50"`). Exact through JSON, where a
+  float can drift. Clients parse when they need arithmetic; the server does the arithmetic that
+  matters.
+- **An event may be created with a date in the past.** Only *booking* a past event is forbidden by the
+  kata, and the seed data needs a finished event. `GET /api/events` excludes them anyway.
+- **Every admin guard is asserted three ways** — admin succeeds, regular user 403, anonymous 401 —
+  and each check also confirms the data is unchanged, not merely the status code.
+
+**Next:** Phase 4 — event search, with combinable filters.
+
+---
+
 ## 2026-12-10 — Phase 2: authentication
 
 **Status:** done. 8 commits, 70 tests passing, typecheck and lint clean.

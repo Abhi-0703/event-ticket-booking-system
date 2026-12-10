@@ -83,20 +83,25 @@ rejected with the right status. 70 tests passing.
 
 ---
 
-## Phase 3 — Events CRUD (admin)
+## Phase 3 — Events CRUD (admin) ✅
 
 **Goal:** admins manage the catalogue; everyone can list it.
 
-- [ ] **RED/GREEN** `POST /api/events` — admin creates an event; returns 201 with the full record
-- [ ] Non-admin → 403; anonymous → 401
-- [ ] **Unique event code**: duplicate `code` → 409 `EVENT_CODE_TAKEN`, nothing written
-- [ ] Field validation: required fields, known category, `ticketPrice >= 0`, `totalSeats >= 1`
-- [ ] **RED/GREEN** `GET /api/events` — upcoming only (`startsAt > now`), soonest first; past events excluded (explicit test)
-- [ ] **RED/GREEN** `PUT /api/events/:id` — admin updates; unknown id → 404; changing `code` to one that exists → 409; keeping its *own* code → allowed (explicit test)
-- [ ] **RED/GREEN** `DELETE /api/events/:id` — admin deletes; unknown id → 404
-- [ ] **REFACTOR** `EventService` free of Express; controllers reduced to mapping
+- [x] **RED/GREEN** `POST /api/events` — admin creates an event; returns 201 with the full record
+- [x] Non-admin → 403; anonymous → 401
+- [x] **Unique event code**: duplicate `code` → 409 `EVENT_CODE_TAKEN`, nothing written
+- [x] Field validation: required fields, known category, `ticketPrice >= 0`, `totalSeats >= 1`
+- [x] **RED/GREEN** `GET /api/events` — upcoming only (`startsAt > now`), soonest first; past events excluded (explicit test)
+- [x] **RED/GREEN** `PUT /api/events/:id` — admin updates; unknown id → 404; changing `code` to one that exists → 409; keeping its *own* code → allowed (explicit test)
+- [x] **RED/GREEN** `DELETE /api/events/:id` — admin deletes; unknown id → 404
+- [x] **REFACTOR** `EventService` free of Express; controllers reduced to mapping
 
-**Exit:** full event lifecycle covered by integration tests, every admin guard asserted.
+**Exit:** ✅ full lifecycle covered, every admin guard asserted three ways (admin succeeds, user 403,
+anonymous 401) with the data checked as unchanged. 111 tests passing.
+
+> **Two judgement calls, both tested:** seat counts cannot be changed through `PUT` — they move only
+> through booking, cancellation and add-seats, which keep `seatsAvailable` consistent; and an event
+> with confirmed bookings cannot be deleted, since the cascade would destroy customers' records.
 
 ---
 
