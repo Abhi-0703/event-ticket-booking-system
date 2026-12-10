@@ -12,6 +12,38 @@ Newest entry at the top. Each entry: date, phase, what changed, why it matters.
 
 ---
 
+## 2026-12-11 — Phase 10: booking & my bookings
+
+**Status:** done. 1 commit, build and lint clean. **The whole user journey now works end to end.**
+
+**Decisions**
+
+- **The running total is multiplied in whole paise.** `249.99 * 3` in floating point is
+  `749.9699999999999`; showing a total that disagrees with what the server charges would be alarming
+  even by a hundredth.
+- **The ticket count is clamped, not rejected.** Typing 99 lands on the maximum rather than leaving
+  the field in a state the server will refuse.
+- **A disabled button always says why** — "Sold out", "Event has started". A dead control with no
+  explanation is worse than no control. The API refuses both cases regardless, so this is a
+  convenience rather than a guard.
+- **Errors go in the dialog; confirmations go in a toast.** A booking error belongs beside the choice
+  that caused it, where the user is still looking; a toast would vanish. Confirmations are the
+  opposite: the action is done and the user has moved on.
+- **Where a booking cannot be cancelled, the row states the reason instead of showing a disabled
+  button.** There is nothing to click, so it is phrased as a fact.
+- **My Bookings includes cancelled bookings.** It is a history, not a list of live tickets.
+- **The booking dialog is keyed on the event id**, so opening a different event remounts it with a
+  fresh count. That replaced a reset effect — and the lint warning that came with it — with the
+  idiomatic React answer.
+
+**Verified in a browser:** booked 3 tickets at ₹45.00, saw the total read ₹135.00, the toast confirm,
+and the card drop from 86 to 83 seats; cancelled it and watched the row strike through, the reason
+replace the button, and the seats return to 86. Checked at 375px. Database re-seeded afterwards.
+
+**Next:** Phase 11 — the admin UI.
+
+---
+
 ## 2026-12-11 — Phase 9: register page & events dashboard
 
 **Status:** done. 1 commit, build and lint clean, verified in a browser.

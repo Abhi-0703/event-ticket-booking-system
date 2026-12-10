@@ -5,9 +5,9 @@ booking seats and cancelling bookings, with a React single-page app on top.
 
 Built for the Incubyte TDD kata.
 
-> **Status: in progress.** Phase 9 of 13 complete — the backend is finished (every endpoint
-> implemented, 217 tests at 99% statement coverage), and you can register, sign in, browse and
-> search events. Booking, My Bookings and the admin UI are next.
+> **Status: in progress.** Phase 10 of 13 complete — the backend is finished (217 tests at 99%
+> statement coverage) and the whole customer journey works: register, sign in, browse, search, book,
+> and cancel. The admin UI and the final polish are next.
 > See [plan.md](plan.md) for the build order and [progress.md](progress.md) for the running log.
 
 ---

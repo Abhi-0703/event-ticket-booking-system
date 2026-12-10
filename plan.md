@@ -231,16 +231,18 @@ shows an empty state with a clear-filters action. Checked at desktop and 375px, 
 
 ---
 
-## Phase 10 — Booking & my bookings
+## Phase 10 — Booking & my bookings ✅
 
-- [ ] Book button on each card, opening a ticket-picker modal (1 … `seatsAvailable`) showing the running total price
-- [ ] Button disabled with a visible reason when sold out or already started
-- [ ] Optimistic-free flow: submit → success toast → seat count refreshes; server errors shown in the modal
-- [ ] "My Bookings" page: event details, tickets, total price, booked-at, status badge
-- [ ] Cancel button only on bookings that can still be cancelled (confirmed **and** event not started), with a confirmation step
-- [ ] After cancelling: status flips to Cancelled, toast confirms, list refreshes
+- [x] Book button on each card, opening a ticket-picker modal (1 … `seatsAvailable`) showing the running total price
+- [x] Button disabled with a visible reason when sold out or already started
+- [x] Optimistic-free flow: submit → success toast → seat count refreshes; server errors shown in the modal
+- [x] "My Bookings" page: event details, tickets, total price, booked-at, status badge
+- [x] Cancel button only on bookings that can still be cancelled (confirmed **and** event not started), with a confirmation step
+- [x] After cancelling: status flips to Cancelled, toast confirms, list refreshes
 
-**Exit:** the complete user journey — register → browse → search → book → view → cancel — works end to end in the browser.
+**Exit:** ✅ the complete journey works end to end in a browser — registered, browsed, searched,
+booked 3 tickets at ₹45.00 (total read ₹135.00, card dropped 86 → 83 seats), viewed it in My
+Bookings, cancelled it, and watched the seats return to 86. Checked at 375px.
 
 ---
 
