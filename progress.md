@@ -12,6 +12,45 @@ Newest entry at the top. Each entry: date, phase, what changed, why it matters.
 
 ---
 
+## 2026-12-10 — Phase 7: backend hardening
+
+**Status:** done. 4 commits, 217 tests passing, 99.36% statements / 95.83% branches / 100% functions.
+**The backend is complete.**
+
+**Bugs found**
+
+- **Malformed JSON and oversized bodies both answered 500.** Express's body parser raises plain
+  `Error`s, which fell through to the unexpected-error branch — so a client sending broken JSON was
+  told the *server* had failed. The parser labels them with a `type` property; they are now
+  translated into 400 `MALFORMED_JSON` and 413 `PAYLOAD_TOO_LARGE` and rendered through the same
+  envelope as everything else. Found by writing one sweep test over the whole error surface instead
+  of trusting that each phase had covered its own failures.
+
+**Decisions**
+
+- **Coverage gaps were read as a question, not a score.** The uncovered lines were the
+  unique-constraint race backstops — an ordinary duplicate is always caught by the pre-check, so the
+  catch block never ran. Winning a race on purpose is not a test, so instead a fake client is passed
+  to the services (which take their database by constructor injection) and made to fail the way
+  Postgres would. This is the clearest payoff from the DI design and worth raising in the interview.
+- **`requireAdmin` is tested standalone**, without `authenticate` in front, to prove it fails closed.
+  In the real routes that branch is unreachable; it exists so a future route that forgets
+  `authenticate` returns 401 rather than treating an anonymous caller as an administrator.
+- **The seed covers the awkward UI states deliberately** — sold out, already finished, free, nearly
+  full — so the frontend can be built against data that exercises every branch. It clears the
+  database first and refuses to run with `NODE_ENV=production`.
+
+**Verified end to end**
+
+Ran the full lifecycle against the real server with seeded data, not just through Supertest: login,
+list (the past event correctly absent), search, book, sold-out refusal, non-admin 403, admin
+add-seats, my bookings, cancel, double-cancel refusal, and the seat count returning to its original
+value.
+
+**Next:** Phase 8 — frontend foundation.
+
+---
+
 ## 2026-12-10 — Phase 6: my bookings & cancellation
 
 **Status:** done. 2 commits, 191 tests passing, typecheck and lint clean. **All of the kata's backend

@@ -5,9 +5,9 @@ booking seats and cancelling bookings, with a React single-page app on top.
 
 Built for the Incubyte TDD kata.
 
-> **Status: in progress.** Phase 6 of 13 complete — every API endpoint the kata asks for is
-> implemented and tested. See [plan.md](plan.md) for the build order and [progress.md](progress.md)
-> for the running log.
+> **Status: in progress.** Phase 7 of 13 complete — **the backend is finished**: every endpoint
+> implemented, 217 tests passing at 99% statement coverage. The React frontend is next.
+> See [plan.md](plan.md) for the build order and [progress.md](progress.md) for the running log.
 
 ---
 
@@ -56,7 +56,8 @@ Either way you end up with a `ticketing_dev` database for the app and a separate
 cd backend
 cp .env.example .env
 npm install
-npx prisma migrate dev   # apply the schema
+npm run db:migrate   # apply the schema
+npm run db:seed      # demo users and events
 npm run dev
 ```
 
@@ -65,6 +66,29 @@ The API listens on <http://localhost:4000>. Check it:
 ```bash
 curl http://localhost:4000/api/health
 ```
+
+### Demo accounts
+
+`npm run db:seed` creates two accounts, both with the password `Password123!`:
+
+| Email | Role | |
+| --- | --- | --- |
+| `admin@ticketing.test` | Admin | Can create, edit and delete events, and add seats. |
+| `user@ticketing.test` | User | Has one live booking and one cancelled one. |
+
+The seed also creates eight events chosen to cover the awkward cases — one sold out, one
+that has already finished, one free, and one down to its last four seats.
+
+> Seeding **clears the database first**, and refuses to run when `NODE_ENV=production`.
+
+### Database commands
+
+| Command | |
+| --- | --- |
+| `npm run db:migrate` | Apply migrations (creates a new one if the schema changed). |
+| `npm run db:seed` | Reset to the demo data above. |
+| `npm run db:reset` | Drop, re-migrate and re-seed. |
+| `npm run db:studio` | Browse the data in Prisma Studio. |
 
 ### 3. Run the frontend
 
@@ -128,24 +152,42 @@ _Added in Phase 12._
 
 ## Test Report
 
-_The full suite output and coverage figures are added in Phase 12. Current state:_
+`npm run test:coverage`, backend complete:
 
 ```
  ✓ tests/unit/config/env.test.ts               (10 tests)
  ✓ tests/unit/lib/password.test.ts              (6 tests)
  ✓ tests/unit/lib/jwt.test.ts                   (6 tests)
+ ✓ tests/unit/lib/prisma-errors.test.ts         (6 tests)
+ ✓ tests/unit/services/race-conditions.test.ts  (4 tests)
  ✓ tests/integration/health.test.ts             (2 tests)
  ✓ tests/integration/db-harness.test.ts        (10 tests)
  ✓ tests/integration/auth.test.ts              (21 tests)
- ✓ tests/integration/auth-middleware.test.ts   (15 tests)
+ ✓ tests/integration/auth-middleware.test.ts   (16 tests)
  ✓ tests/integration/events.test.ts            (41 tests)
  ✓ tests/integration/events-search.test.ts     (25 tests)
  ✓ tests/integration/bookings.test.ts          (34 tests)
  ✓ tests/integration/my-bookings.test.ts       (21 tests)
+ ✓ tests/integration/error-handling.test.ts    (15 tests)
 
- Test Files  11 passed (11)
-      Tests  191 passed (191)
+ Test Files  14 passed (14)
+      Tests  217 passed (217)
+
+-------------------|---------|----------|---------|---------|
+File               | % Stmts | % Branch | % Funcs | % Lines |
+-------------------|---------|----------|---------|---------|
+All files          |   99.36 |    95.83 |     100 |   99.36 |
+-------------------|---------|----------|---------|---------|
 ```
+
+Coverage is a by-product here, not the target. What the suite is actually built around:
+
+- **Every business rule in the kata has a test**, named after the rule in English.
+- **Rejected requests assert that nothing changed** — the seat count and the booking table — not
+  merely that the status was 400.
+- **The concurrency guarantees were verified by breaking them.** Each lock was removed and the
+  relevant test watched to fail before being restored; one test that passed anyway was strengthened
+  until it failed reliably. For a concurrency test, passing is not evidence.
 
 ---
 

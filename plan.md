@@ -171,18 +171,23 @@ complete** — Phase 7 is hardening and seed data.
 
 ---
 
-## Phase 7 — Backend hardening
+## Phase 7 — Backend hardening ✅
 
 **Goal:** the API is finished and demonstrable without the UI.
 
-- [ ] Consistent error envelope across every endpoint (sweep test)
-- [ ] Unhandled errors → 500 with a generic message; real error logged, never returned
-- [ ] CORS configured for the frontend origin; `helmet`; JSON body size limit
-- [ ] `prisma/seed.ts`: one admin, one regular user, ~8 demo events spanning categories, prices and dates (including one sold out and one in the past)
-- [ ] `npm run test:coverage` clean; note the figures for the README
-- [ ] Scripts settled: `dev`, `build`, `start`, `test`, `test:coverage`, `db:migrate`, `db:seed`, `db:reset`
+- [x] Consistent error envelope across every endpoint (sweep test)
+- [x] Unhandled errors → 500 with a generic message; real error logged, never returned
+- [x] CORS configured for the frontend origin; `helmet`; JSON body size limit
+- [x] `prisma/seed.ts`: one admin, one regular user, 8 demo events spanning categories, prices and dates (including one sold out and one in the past)
+- [x] `npm run test:coverage` clean; figures noted in the README
+- [x] Scripts settled: `dev`, `build`, `start`, `test`, `test:coverage`, `db:migrate`, `db:seed`, `db:reset`
 
-**Exit:** a reviewer can clone, `docker compose up`, migrate, seed, and exercise every endpoint. **The backend is done.**
+**Exit:** ✅ **The backend is done.** 217 tests, 99.36% statements / 95.83% branches / 100% functions.
+Verified end to end against the running server with seeded data: login, list, search, book, sold-out
+refusal, admin guard, add-seats, my bookings, cancel, double-cancel refusal, seats returned.
+
+> **Two real bugs found by the sweep test:** malformed JSON and oversized bodies both answered 500,
+> blaming the server for the client's mistake. Now 400 `MALFORMED_JSON` and 413 `PAYLOAD_TOO_LARGE`.
 
 ---
 
