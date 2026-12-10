@@ -230,6 +230,36 @@ describe('GET /api/events/search', () => {
       ).toEqual(['Only event']);
     });
 
+    it('includes past events when asked to', async () => {
+      // The admin screen manages the whole catalogue, including events that have
+      // finished — which the default upcoming-only view can never show.
+      await createEvent({ name: 'Finished', startsAt: daysFromNow(-5) });
+      await createEvent({ name: 'Upcoming', startsAt: daysFromNow(5) });
+
+      expect((await search({ includePast: 'true' })).sort()).toEqual(['Finished', 'Upcoming']);
+    });
+
+    it('still excludes past events when the flag is false', async () => {
+      await createEvent({ name: 'Finished', startsAt: daysFromNow(-5) });
+      await createEvent({ name: 'Upcoming', startsAt: daysFromNow(5) });
+
+      expect(await search({ includePast: 'false' })).toEqual(['Upcoming']);
+    });
+
+    it('combines including past events with the other filters', async () => {
+      await createEvent({ name: 'Old concert', startsAt: daysFromNow(-5), category: 'CONCERT' });
+      await createEvent({ name: 'Old play', startsAt: daysFromNow(-5), category: 'THEATRE' });
+
+      expect(await search({ includePast: 'true', category: 'CONCERT' })).toEqual(['Old concert']);
+    });
+
+    it('refuses a value that is neither true nor false', async () => {
+      // Guards against the classic coercion trap where "false" reads as true.
+      const response = await searchRaw({ includePast: 'yes' });
+
+      expect(response.status).toBe(400);
+    });
+
     it('is not swallowed by the :id routes', async () => {
       const response = await searchRaw({});
 
