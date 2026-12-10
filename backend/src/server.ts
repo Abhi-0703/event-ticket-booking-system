@@ -1,9 +1,12 @@
+import 'dotenv/config';
+
 import { createApp } from './app.js';
+import { loadEnv } from './config/env.js';
 
-// Phase 1 replaces this with a Zod-validated config module that fails fast
-// when a required environment variable is missing or malformed.
-const port = Number(process.env.PORT ?? 4000);
+// Parsed before anything else: an invalid environment should fail the boot,
+// not a request an hour from now.
+const env = loadEnv();
 
-createApp().listen(port, () => {
-  console.info(`API listening on http://localhost:${port}`);
+createApp().listen(env.PORT, () => {
+  console.info(`API listening on http://localhost:${env.PORT} [${env.NODE_ENV}]`);
 });

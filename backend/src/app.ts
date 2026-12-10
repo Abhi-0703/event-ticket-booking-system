@@ -2,6 +2,7 @@ import express, { type Express } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 
+import { loadEnv } from './config/env.js';
 import { healthRouter } from './routes/health.js';
 import { notFoundHandler } from './middleware/not-found.js';
 import { errorHandler } from './middleware/error-handler.js';
@@ -14,14 +15,11 @@ import { errorHandler } from './middleware/error-handler.js';
  * gets an independent instance.
  */
 export function createApp(): Express {
+  const env = loadEnv();
   const app = express();
 
   app.use(helmet());
-  app.use(
-    cors({
-      origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
-    }),
-  );
+  app.use(cors({ origin: env.CORS_ORIGIN }));
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/api', healthRouter);
