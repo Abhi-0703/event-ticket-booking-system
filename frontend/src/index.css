@@ -1,0 +1,62 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens.
+ *
+ * Defined once here rather than scattered through components, so a colour or radius
+ * changes in one place. Tailwind 4 turns each of these into a utility class, so
+ * `bg-brand-600` and `rounded-card` come from the values below.
+ */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Brand — violet. Used for primary actions and focus rings. */
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-brand-800: #5b21b6;
+  --color-brand-900: #4c1d95;
+  --color-brand-950: #2e1065;
+
+  --radius-card: 0.875rem;
+
+  /* A soft lift for cards, rather than a hard drop shadow. */
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 4px 16px -4px rgb(0 0 0 / 0.08);
+  --shadow-card-hover: 0 2px 4px 0 rgb(0 0 0 / 0.05), 0 12px 28px -8px rgb(0 0 0 / 0.14);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-slate-50 font-sans text-slate-900 antialiased;
+    @apply dark:bg-slate-950 dark:text-slate-100;
+  }
+
+  /*
+   * One focus style for the whole app. Keyboard users get a clearly visible ring;
+   * mouse users do not see it on click, because :focus-visible already distinguishes
+   * the two.
+   */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+
+  /* Respect a reader who has asked for less movement. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

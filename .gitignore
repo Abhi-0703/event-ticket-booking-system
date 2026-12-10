@@ -18,11 +18,12 @@ coverage/
 *.log
 npm-debug.log*
 
-# Editors / OS
+# Editors / OS / tooling
 .DS_Store
 .idea/
 .vscode/*
 !.vscode/extensions.json
+.claude/
 
 # Submission bundle
 *.bundle
