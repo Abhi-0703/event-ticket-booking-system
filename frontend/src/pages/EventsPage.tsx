@@ -5,6 +5,8 @@ import { eventsApi } from '../api/events';
 import { useAsync } from '../hooks/useAsync';
 import { useDebounced } from '../hooks/useDebounced';
 import { EventCard } from '../components/EventCard';
+import { BookButton } from '../components/BookButton';
+import { BookTicketsModal } from '../components/BookTicketsModal';
 import { EventFilters } from '../components/EventFilters';
 import {
   EMPTY_FILTERS,
@@ -15,6 +17,7 @@ import {
 } from '../components/event-filters';
 import { Button } from '../components/ui/Button';
 import { EmptyState, ErrorState, SkeletonCard } from '../components/ui/States';
+import type { Event } from '../types/api';
 
 export function EventsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -41,6 +44,9 @@ export function EventsPage() {
   const { data: events, loading, error, reload } = useAsync(load);
 
   const isFiltered = useMemo(() => hasActiveFilters(settled), [settled]);
+
+  /** The event whose booking dialog is open, if any. */
+  const [booking, setBooking] = useState<Event | null>(null);
 
   return (
     <div className="space-y-6">
@@ -88,10 +94,27 @@ export function EventsPage() {
       ) : (
         <div className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
           <EventGrid>
-            {events?.map((event) => <EventCard key={event.id} event={event} />)}
+            {events?.map((event) => (
+              <EventCard
+                key={event.id}
+                event={event}
+                action={<BookButton event={event} onBook={() => setBooking(event)} />}
+              />
+            ))}
           </EventGrid>
         </div>
       )}
+
+      <BookTicketsModal
+        // Keyed on the event, so opening a different one remounts the dialog with
+        // a fresh ticket count rather than inheriting the last one.
+        key={booking?.id ?? 'closed'}
+        event={booking}
+        onClose={() => setBooking(null)}
+        // Refetch so the seat count reflects the booking just made — and any made
+        // by other people since the page loaded.
+        onBooked={reload}
+      />
     </div>
   );
 }
