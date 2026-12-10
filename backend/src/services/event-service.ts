@@ -3,7 +3,7 @@ import type { Event, Prisma, PrismaClient } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { isUniqueConstraintViolation } from '../lib/prisma-errors.js';
 import { ConflictError, NotFoundError } from '../errors/app-error.js';
-import { buildUpcomingEventFilter } from './event-filter.js';
+import { buildEventFilter } from './event-filter.js';
 import type { CreateEventInput, SearchEventsQuery, UpdateEventInput } from '../schemas/event.js';
 
 /**
@@ -43,7 +43,7 @@ export class EventService {
    * the list the instant it begins — the same boundary the booking rules use.
    */
   async listUpcoming(): Promise<Event[]> {
-    return this.search({});
+    return this.search({ includePast: false });
   }
 
   /**
@@ -54,7 +54,7 @@ export class EventService {
    */
   async search(query: SearchEventsQuery): Promise<Event[]> {
     return this.db.event.findMany({
-      where: buildUpcomingEventFilter(query),
+      where: buildEventFilter(query),
       orderBy: { startsAt: 'asc' },
     });
   }

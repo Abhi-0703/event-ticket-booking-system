@@ -102,6 +102,21 @@ export const searchEventsSchema = z
     maxPrice: blankToUndefined(
       z.coerce.number().min(0, 'Price cannot be negative.').optional(),
     ),
+
+    /**
+     * Shows events that have already finished, for the admin screen that manages
+     * the whole catalogue.
+     *
+     * Matched against the literal strings rather than coerced: `Boolean("false")`
+     * is `true`, so coercion here would turn "do not include past events" into its
+     * opposite.
+     *
+     * Not restricted to administrators — a past event is no more sensitive than an
+     * upcoming one, and the customer-facing screens never ask for them.
+     */
+    includePast: blankToUndefined(
+      z.enum(['true', 'false'], { message: 'includePast must be true or false.' }).optional(),
+    ).transform((value) => value === 'true'),
   })
   .refine((query) => query.from === undefined || query.to === undefined || query.from <= query.to, {
     message: 'The end of the range must not be before its start.',
