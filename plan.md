@@ -217,15 +217,17 @@ protected route lands on `/login`. Checked in light and dark, at desktop and 375
 
 ---
 
-## Phase 9 — Auth screens & events dashboard
+## Phase 9 — Auth screens & events dashboard ✅
 
-- [ ] Register page: name, email, password, confirm; inline field errors; server errors surfaced
+- [x] Register page: name, email, password, confirm; inline field errors; server errors surfaced
 - [x] Login page; redirect to the originally requested route after success _(built in Phase 8)_
-- [ ] Events dashboard: responsive card grid — name, code, venue, category badge, date/time, price, seats left
-- [ ] Loading skeletons, empty state, error state with retry
-- [ ] Search & filter bar: text, category, date range, price range; debounced; clear-all; reflected in the URL query string so a filtered view is shareable and survives a refresh
+- [x] Events dashboard: responsive card grid — name, code, venue, category badge, date/time, price, seats left
+- [x] Loading skeletons, empty state, error state with retry
+- [x] Search & filter bar: text, category, date range, price range; debounced; clear-all; reflected in the URL query string so a filtered view is shareable and survives a refresh
 
-**Exit:** a logged-in user can find any seeded event.
+**Exit:** ✅ verified in a browser — searching narrows the grid and updates the URL; a shared
+three-filter link restores both the form and the results with the panel already expanded; no matches
+shows an empty state with a clear-filters action. Checked at desktop and 375px, light and dark.
 
 ---
 

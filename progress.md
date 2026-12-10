@@ -12,6 +12,40 @@ Newest entry at the top. Each entry: date, phase, what changed, why it matters.
 
 ---
 
+## 2026-12-11 — Phase 9: register page & events dashboard
+
+**Status:** done. 1 commit, build and lint clean, verified in a browser.
+
+**Decisions**
+
+- **Server errors land on the field they belong to.** A duplicate email shows under the email input
+  rather than in a banner, so the person can act on it without working out which field was at fault.
+  The password confirmation is checked in the browser, since the server never sees it typed twice.
+- **Filters are mirrored into the URL one way, with `replace`.** State lives in the component and is
+  written to the URL, not read back on every render. Typing stays responsive, and because the entry
+  is replaced rather than pushed, the back button leaves the page instead of walking back through
+  every keystroke. The URL is read once on mount, which is what makes a shared link work.
+- **The advanced filter panel opens expanded when a link sets one of those filters**, so a shared
+  URL does not hide the reason the list looks narrow.
+- **Skeletons only on the first load.** Re-filtering dims the existing grid instead of replacing it,
+  so the page does not jump about while a search is being refined.
+- **Zero price reads "Free"**, not a currency amount of nothing. Currency is a presentation choice
+  and sits in one constant in `lib/format.ts` — the API returns a bare decimal string.
+- **Seat counts are coloured by how worrying they are** — sold out red, ten or fewer amber — so the
+  state is readable at a glance rather than by comparing two numbers.
+
+**Problems hit**
+
+- `Required<{...}>` over the API's search type widened `category` from `Category | ''` to `string`.
+  Writing the filter type out explicitly fixed it and reads better anyway.
+- The filter module exported constants and helpers beside a component, which breaks React Fast
+  Refresh. Split into `event-filters.ts` (types, constants, URL mapping) and `EventFilters.tsx` (the
+  component) — the same split already used for the auth context.
+
+**Next:** Phase 10 — booking flow and the My Bookings page.
+
+---
+
 ## 2026-12-11 — Phase 8: frontend foundation
 
 **Status:** done. 1 commit, build and lint clean, verified in a browser.
