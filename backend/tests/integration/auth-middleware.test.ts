@@ -149,6 +149,15 @@ describe('requireAdmin', () => {
     expect(response.status).toBe(401);
   });
 
+  it('refuses on its own if it is ever mounted without authenticate', async () => {
+    // Defensive: in the real routes `authenticate` always runs first, so this guard
+    // would never fire. It exists so a future route that forgets it fails closed
+    // rather than treating an anonymous caller as an administrator.
+    const response = await request(appGuardedBy(requireAdmin)).get('/probe');
+
+    expect(response.status).toBe(401);
+  });
+
   it('refuses a user who only claims to be an admin in their token', async () => {
     const user = await createUser({ role: 'USER' });
     const forgedClaim = signToken({ sub: user.id, role: 'ADMIN' });
