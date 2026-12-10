@@ -5,7 +5,7 @@ booking seats and cancelling bookings, with a React single-page app on top.
 
 Built for the Incubyte TDD kata.
 
-> **Status: in progress.** Phase 3 of 13 complete — see [plan.md](plan.md) for the build order
+> **Status: in progress.** Phase 4 of 13 complete — see [plan.md](plan.md) for the build order
 > and [progress.md](progress.md) for the running log.
 
 ---
@@ -97,6 +97,7 @@ _Documented endpoint by endpoint as each phase lands. The full planned surface i
 | `POST` | `/api/auth/register` | — | Creates an account, returns `{ token, user }`. |
 | `POST` | `/api/auth/login` | — | Returns `{ token, user }`. |
 | `GET` | `/api/events` | user | Upcoming events, soonest first. |
+| `GET` | `/api/events/search` | user | Filters: `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice` — combinable; blanks ignored. |
 | `POST` | `/api/events` | admin | Creates an event. 409 on a duplicate code. |
 | `PUT` | `/api/events/:id` | admin | Partial update. Seat counts are not editable here. |
 | `DELETE` | `/api/events/:id` | admin | 409 if the event has confirmed bookings. |
@@ -133,9 +134,10 @@ _The full suite output and coverage figures are added in Phase 12. Current state
  ✓ tests/integration/auth.test.ts              (21 tests)
  ✓ tests/integration/auth-middleware.test.ts   (15 tests)
  ✓ tests/integration/events.test.ts            (41 tests)
+ ✓ tests/integration/events-search.test.ts     (25 tests)
 
- Test Files  8 passed (8)
-      Tests  111 passed (111)
+ Test Files  9 passed (9)
+      Tests  136 passed (136)
 ```
 
 ---

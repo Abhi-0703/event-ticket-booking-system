@@ -12,6 +12,34 @@ Newest entry at the top. Each entry: date, phase, what changed, why it matters.
 
 ---
 
+## 2026-12-10 — Phase 4: event search
+
+**Status:** done. 2 commits, 136 tests passing, typecheck and lint clean.
+
+One search endpoint taking any combination of name, venue, category, date range and price range.
+
+**Decisions**
+
+- **`buildUpcomingEventFilter()` is the only place a query becomes a `where` clause**, and
+  `listUpcoming()` is that function with nothing supplied. Listing and searching therefore cannot
+  drift apart over what counts as an upcoming event.
+- **Blank parameters are ignored.** `?name=` means "no name filter", not "match the empty name", so a
+  search form can submit every field without pruning the ones the user left alone. Tested.
+- **`startsAt > now` applies unconditionally**, even when a date range is given. This is a catalogue
+  of events people can still book. The consequence is that past events are unreachable through
+  search — Phase 11's admin table, which the plan says should show finished events, will need its
+  own route or an admin-only flag. Flagged rather than guessed at now.
+- **`validateQuery` writes to `req.validatedQuery`, not `req.query`.** Express 5 exposes `req.query`
+  through a getter with no setter, so it cannot be overwritten. Handlers read real `Date` and
+  `number` values instead of the strings a URL carries.
+- **The search route is registered before the `/:id` routes.** Express matches in order, so a
+  parameter route declared first would treat `search` as an event id. There is a test for it, since
+  reordering the file would otherwise break it silently.
+
+**Next:** Phase 5 — booking and seats, including the concurrency rule.
+
+---
+
 ## 2026-12-10 — Phase 3: event catalogue
 
 **Status:** done. 2 commits, 111 tests passing, typecheck and lint clean.

@@ -105,20 +105,25 @@ anonymous 401) with the data checked as unchanged. 111 tests passing.
 
 ---
 
-## Phase 4 — Event search
+## Phase 4 — Event search ✅
 
 **Goal:** one endpoint, combinable filters.
 
-- [ ] **RED/GREEN** `GET /api/events/search?name=` — case-insensitive partial match
-- [ ] `venue=` partial match · `category=` exact (invalid value → 400)
-- [ ] `from=` / `to=` date range (inclusive bounds; `from` after `to` → 400)
-- [ ] `minPrice=` / `maxPrice=` price range (boundaries inclusive)
-- [ ] Filters combine (explicit multi-filter test); no filters → same as `GET /api/events`
-- [ ] No matches → `200 []`, not 404
-- [ ] Route registered **before** `/api/events/:id`
-- [ ] **REFACTOR** filters built by a single composable `buildEventFilter()`
+- [x] **RED/GREEN** `GET /api/events/search?name=` — case-insensitive partial match
+- [x] `venue=` partial match · `category=` exact (invalid value → 400)
+- [x] `from=` / `to=` date range (inclusive bounds; `from` after `to` → 400)
+- [x] `minPrice=` / `maxPrice=` price range (boundaries inclusive)
+- [x] Filters combine (explicit multi-filter test); no filters → same as `GET /api/events`
+- [x] No matches → `200 []`, not 404
+- [x] Route registered **before** `/api/events/:id`
+- [x] **REFACTOR** filters built by a single composable `buildUpcomingEventFilter()`
 
-**Exit:** each filter and at least one combination are tested.
+**Exit:** ✅ every filter, a five-filter combination, and the blank-parameter and past-event edges are
+tested. 136 tests passing.
+
+> **Note:** blank parameters (`?name=`) are ignored, so the search form can submit every field.
+> `startsAt > now` always applies, so a date range narrows the upcoming events rather than opening up
+> the past — Phase 11's admin table will need its own way to see finished events.
 
 ---
 
