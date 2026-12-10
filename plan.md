@@ -246,16 +246,22 @@ Bookings, cancelled it, and watched the seats return to 86. Checked at 375px.
 
 ---
 
-## Phase 11 — Admin UI
+## Phase 11 — Admin UI ✅
 
-- [ ] `/admin/events`: table of all events (including past and sold out) with row actions
-- [ ] Create-event form in a modal: all fields, client validation, duplicate-code error surfaced from the API
-- [ ] Edit-event form prefilled from the record
-- [ ] Delete with a confirmation dialog naming the event
-- [ ] Add-seats control per row with inline validation
-- [ ] Admin nav entry visible only to admins; `/admin/*` rejects non-admins client-side **and** the API rejects it server-side (already tested in Phase 3)
+- [x] `/admin/events`: table of all events (including past and sold out) with row actions
+- [x] Create-event form in a modal: all fields, client validation, duplicate-code error surfaced from the API
+- [x] Edit-event form prefilled from the record
+- [x] Delete with a confirmation dialog naming the event
+- [x] Add-seats control per row with inline validation
+- [x] Admin nav entry visible only to admins; `/admin/*` rejects non-admins client-side **and** the API rejects it server-side (already tested in Phase 3)
 
-**Exit:** an admin can run the whole catalogue from the UI.
+**Exit:** ✅ verified in a browser — the finished Nutcracker appears; adding 50 seats took Hamlet from
+sold out to 50/350; deleting an event with bookings was refused with the API's reason; a duplicate
+code showed on the field; `test-gala` normalised to `TEST-GALA`; edit prefilled and saved; deleting a
+booking-free event succeeded. 221 backend tests passing.
+
+> **The Phase 4 gap is closed.** `includePast=true` drops the upcoming-only constraint, matched
+> against the literal strings because `Boolean("false")` is `true`.
 
 ---
 

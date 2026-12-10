@@ -5,9 +5,9 @@ booking seats and cancelling bookings, with a React single-page app on top.
 
 Built for the Incubyte TDD kata.
 
-> **Status: in progress.** Phase 10 of 13 complete — the backend is finished (217 tests at 99%
-> statement coverage) and the whole customer journey works: register, sign in, browse, search, book,
-> and cancel. The admin UI and the final polish are next.
+> **Status: in progress.** Phase 11 of 13 complete — **every feature the kata asks for is built**:
+> 221 backend tests at 99% statement coverage, the full customer journey, and the admin UI. What
+> remains is polish, screenshots and the submission checklist.
 > See [plan.md](plan.md) for the build order and [progress.md](progress.md) for the running log.
 
 ---
@@ -135,7 +135,7 @@ _Documented endpoint by endpoint as each phase lands. The full planned surface i
 | `POST` | `/api/auth/register` | — | Creates an account, returns `{ token, user }`. |
 | `POST` | `/api/auth/login` | — | Returns `{ token, user }`. |
 | `GET` | `/api/events` | user | Upcoming events, soonest first. |
-| `GET` | `/api/events/search` | user | Filters: `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice` — combinable; blanks ignored. |
+| `GET` | `/api/events/search` | user | Filters: `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice`, `includePast` — combinable; blanks ignored. |
 | `POST` | `/api/events` | admin | Creates an event. 409 on a duplicate code. |
 | `PUT` | `/api/events/:id` | admin | Partial update. Seat counts are not editable here. |
 | `DELETE` | `/api/events/:id` | admin | 409 if the event has confirmed bookings. |

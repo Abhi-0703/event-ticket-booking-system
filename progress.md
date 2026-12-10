@@ -12,6 +12,43 @@ Newest entry at the top. Each entry: date, phase, what changed, why it matters.
 
 ---
 
+## 2026-12-11 — Phase 11: admin UI
+
+**Status:** done. 3 commits, 221 backend tests, build and lint clean. **Every feature the kata asks
+for is now built.**
+
+**Decisions**
+
+- **The Phase 4 gap is closed with `includePast`.** The flag drops the `startsAt > now` constraint;
+  every other filter still applies on top. Matched against the literal strings `'true'` and
+  `'false'`, because `Boolean("false")` is `true` and coercion would silently invert it — there is a
+  test for exactly that. Not restricted to admins: a past event is no more sensitive than an
+  upcoming one, and the customer screens never ask for them.
+- **`buildUpcomingEventFilter` is now `buildEventFilter`**, since upcoming is its default rather than
+  its definition.
+- **Seats have their own dialog, not a field in the edit form.** Capacity is an amount to add, not a
+  value to overwrite — setting `totalSeats` directly could leave it inconsistent with tickets already
+  sold. This matches the Phase 3 decision to keep seats out of `PUT`.
+- **Server rules surface where they can be acted on.** A duplicate code appears under the code field
+  with the form intact; the refusal to delete an event with bookings appears in the dialog, because
+  it is a reason to do something else rather than a notice to dismiss.
+- **Table on wide screens, cards on narrow ones.** A table at 375px needs horizontal scrolling to
+  read a single row.
+
+**Problems hit**
+
+- **Two real clipping bugs at 375px, found by measuring rather than eyeballing.** The screenshot
+  looked slightly off, so I compared `scrollWidth` to `clientWidth`: the header overflowed by 17px
+  and the admin row actions by 49px — "Sign out" and "Delete" were genuinely cut off. My first
+  attempt, adding `whitespace-nowrap`, made it worse by forcing content past the edge. The real fix
+  was a shorter nav label on small screens and letting the actions wrap to their own line. All three
+  containers now measure zero overflow. **Lesson: for layout, measure; a screenshot shows what fits
+  on screen, not what was pushed off it.**
+
+**Next:** Phase 12 — polish, screenshots, README and submission.
+
+---
+
 ## 2026-12-11 — Phase 10: booking & my bookings
 
 **Status:** done. 1 commit, build and lint clean. **The whole user journey now works end to end.**
