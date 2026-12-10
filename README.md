@@ -5,7 +5,7 @@ booking seats and cancelling bookings, with a React single-page app on top.
 
 Built for the Incubyte TDD kata.
 
-> **Status: in progress.** Phase 4 of 13 complete — see [plan.md](plan.md) for the build order
+> **Status: in progress.** Phase 5 of 13 complete — see [plan.md](plan.md) for the build order
 > and [progress.md](progress.md) for the running log.
 
 ---
@@ -101,6 +101,8 @@ _Documented endpoint by endpoint as each phase lands. The full planned surface i
 | `POST` | `/api/events` | admin | Creates an event. 409 on a duplicate code. |
 | `PUT` | `/api/events/:id` | admin | Partial update. Seat counts are not editable here. |
 | `DELETE` | `/api/events/:id` | admin | 409 if the event has confirmed bookings. |
+| `POST` | `/api/events/:id/book` | user | `{ "tickets": 2 }`. Transactional; cannot oversell. |
+| `POST` | `/api/events/:id/add-seats` | admin | `{ "seats": 50 }`. Raises capacity and availability. |
 
 Protected endpoints expect `Authorization: Bearer <token>`.
 
@@ -135,9 +137,10 @@ _The full suite output and coverage figures are added in Phase 12. Current state
  ✓ tests/integration/auth-middleware.test.ts   (15 tests)
  ✓ tests/integration/events.test.ts            (41 tests)
  ✓ tests/integration/events-search.test.ts     (25 tests)
+ ✓ tests/integration/bookings.test.ts          (34 tests)
 
- Test Files  9 passed (9)
-      Tests  136 passed (136)
+ Test Files  10 passed (10)
+      Tests  170 passed (170)
 ```
 
 ---

@@ -12,6 +12,44 @@ Newest entry at the top. Each entry: date, phase, what changed, why it matters.
 
 ---
 
+## 2026-12-10 — Phase 5: booking & seat capacity
+
+**Status:** done. 2 commits, 170 tests passing, typecheck and lint clean.
+
+The kata's central rules: booking decrements seats, every invalid request leaves the count untouched,
+past events cannot be booked, and concurrent bookings cannot oversell.
+
+**Decisions**
+
+- **Booking is one transaction that opens with `SELECT … FOR UPDATE` on the event row.** Checking a
+  seat count and then decrementing it is only safe if nothing can intervene between the two.
+- **The lock is raw SQL selecting only the id.** Prisma's query API cannot express a row lock. The
+  typed row is read back through Prisma inside the same transaction, which sees the latest committed
+  data once the lock is held. A missing event locks nothing and reads null, so it is a 404 rather
+  than a hang.
+- **Every guard runs before any write**, so a rejected booking provably leaves `seatsAvailable`
+  untouched — and every invalid-input test asserts the seat count, not just the status code. A rule
+  that returns 400 but still moves the counter would pass a status-only test.
+- **`addSeats` needs no lock.** Its increments compile to `SET x = x + n`, which is atomic, and
+  unlike booking there is no prior read whose result could go stale.
+- **`totalPrice` uses `Prisma.Decimal`, never floats**, and is stored on the booking. One test
+  reprices the event afterwards and confirms the stored total does not follow.
+- **Booking schemas use strict `z.number()`, not `z.coerce.number()`.** The body is JSON, which
+  carries real numbers, so `"2"` is a client bug worth reporting. Coercion would also accept `true`
+  as 1.
+- **The user comes from `req.user`, never the body**, so nobody can book on someone else's behalf.
+
+**Verification worth repeating**
+
+A passing concurrency test proves nothing on its own — it may simply never have raced. I removed the
+`FOR UPDATE` line and reran: twelve concurrent bookings against five seats *all* succeeded, and
+thirty-six tickets sold against twenty seats. Restored, the suite gives exactly five every time over
+four consecutive runs. Any future change to the locking strategy should be checked the same way.
+
+**Next:** Phase 6 — my bookings and cancellation.
+
+---
+
 ## 2026-12-10 — Phase 4: event search
 
 **Status:** done. 2 commits, 136 tests passing, typecheck and lint clean.

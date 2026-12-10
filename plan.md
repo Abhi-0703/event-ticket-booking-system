@@ -127,21 +127,25 @@ tested. 136 tests passing.
 
 ---
 
-## Phase 5 — Booking & seats
+## Phase 5 — Booking & seats ✅
 
 **Goal:** the heart of the kata. Correct under concurrency.
 
-- [ ] **RED/GREEN** `POST /api/events/:id/book` with `{ tickets: 2 }` — creates a `CONFIRMED` booking and decrements `seatsAvailable` by 2
-- [ ] Booking record stores user, event, tickets, **price at time of booking × tickets**, booking timestamp, status
-- [ ] Later edits to `Event.ticketPrice` do not change an existing booking's `totalPrice` (explicit test)
-- [ ] **Ticket count rule:** `0`, negative, fractional, non-numeric, and `> seatsAvailable` all → 400 **and `seatsAvailable` is unchanged** (assert the seat count in every one of these tests)
-- [ ] **No past events:** booking an event whose `startsAt` has passed → 400, seats unchanged
-- [ ] Unknown event id → 404; anonymous → 401
-- [ ] **Concurrency:** N parallel bookings against fewer than N seats never oversell — `SELECT … FOR UPDATE` inside a transaction
-- [ ] **RED/GREEN** `POST /api/events/:id/add-seats` with `{ seats: 50 }` — admin only; raises `seatsAvailable` and `totalSeats`; non-positive or fractional → 400
-- [ ] **REFACTOR** `BookingService` with guard functions named after the rules
+- [x] **RED/GREEN** `POST /api/events/:id/book` with `{ tickets: 2 }` — creates a `CONFIRMED` booking and decrements `seatsAvailable` by 2
+- [x] Booking record stores user, event, tickets, **price at time of booking × tickets**, booking timestamp, status
+- [x] Later edits to `Event.ticketPrice` do not change an existing booking's `totalPrice` (explicit test)
+- [x] **Ticket count rule:** `0`, negative, fractional, non-numeric, and `> seatsAvailable` all → 400 **and `seatsAvailable` is unchanged** (assert the seat count in every one of these tests)
+- [x] **No past events:** booking an event whose `startsAt` has passed → 400, seats unchanged
+- [x] Unknown event id → 404; anonymous → 401
+- [x] **Concurrency:** N parallel bookings against fewer than N seats never oversell — `SELECT … FOR UPDATE` inside a transaction
+- [x] **RED/GREEN** `POST /api/events/:id/add-seats` with `{ seats: 50 }` — admin only; raises `seatsAvailable` and `totalSeats`; non-positive or fractional → 400
+- [x] **REFACTOR** `BookingService` with guard functions named after the rules
 
-**Exit:** every business rule in the kata's "Ticket count" and "No past events" bullets has a test, and the oversell test passes repeatedly.
+**Exit:** ✅ 170 tests passing, booking suite green over four consecutive runs.
+
+> **The oversell test was verified to have teeth:** with the lock temporarily removed, twelve
+> concurrent bookings against five seats all succeeded and thirty-six tickets sold against twenty.
+> With it, exactly five succeed every time.
 
 ---
 
