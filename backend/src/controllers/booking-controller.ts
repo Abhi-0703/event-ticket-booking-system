@@ -22,4 +22,16 @@ export class BookingController {
 
     res.status(201).json(toPublicBooking(booking));
   };
+
+  listMine: RequestHandler = async (req, res) => {
+    const bookings = await this.service.listForUser(req.user!.id);
+
+    res.status(200).json(bookings.map(toPublicBooking));
+  };
+
+  cancel: RequestHandler = async (req, res) => {
+    const booking = await this.service.cancel(req.user!.id, req.params.id as string);
+
+    res.status(200).json(toPublicBooking(booking));
+  };
 }

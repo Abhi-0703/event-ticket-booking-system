@@ -2,14 +2,24 @@ import { Prisma, type Booking, type Event, type PrismaClient } from '@prisma/cli
 
 import { prisma } from '../lib/prisma.js';
 import type { PrismaTransaction } from '../lib/prisma.js';
-import { BadRequestError, NotFoundError } from '../errors/app-error.js';
+import { lockEvent } from './event-lock.js';
+import {
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+} from '../errors/app-error.js';
+
+/** A booking with its event loaded, which is what every endpoint here returns. */
+export type BookingWithEvent = Booking & { event: Event };
 
 /**
- * Booking tickets.
+ * Booking, listing and cancellation.
  *
- * The rules themselves are small; what makes this interesting is that checking a
- * seat count and then decrementing it is not safe unless the two happen together.
- * Everything here runs inside a transaction holding a lock on the event row.
+ * The rules themselves are small; what makes this interesting is that reading a seat
+ * count and then changing it is not safe unless the two happen together. Booking and
+ * cancellation both run inside a transaction holding a lock on the event row, so
+ * they serialise against each other as well as against themselves.
  */
 export class BookingService {
   constructor(private readonly db: PrismaClient = prisma) {}
@@ -17,14 +27,10 @@ export class BookingService {
   /**
    * Books `tickets` seats for `userId` on `eventId`.
    *
-   * The whole operation is one transaction: the event row is locked first, so two
-   * simultaneous bookings for the last seats queue up rather than both reading the
-   * same count and both succeeding.
-   *
    * Every guard runs before any write, so a rejected booking provably leaves
    * `seatsAvailable` untouched — which is exactly what the kata requires.
    */
-  async book(userId: string, eventId: string, tickets: number): Promise<Booking & { event: Event }> {
+  async book(userId: string, eventId: string, tickets: number): Promise<BookingWithEvent> {
     return this.db.$transaction(async (tx) => {
       const event = await lockEvent(tx, eventId);
 
@@ -49,36 +55,78 @@ export class BookingService {
       });
     });
   }
-}
 
-/**
- * Loads an event with its row locked for the rest of the transaction.
- *
- * `SELECT … FOR UPDATE` is issued as raw SQL because Prisma's query API has no way
- * to express a row lock. It selects only the id: the lock is the point, and the
- * typed row is then read back through Prisma within the same transaction, which
- * sees the latest committed data now that the lock is held.
- *
- * An event that does not exist locks nothing and the read returns null, so a missing
- * event is a 404 rather than a hang.
- */
-async function lockEvent(tx: PrismaTransaction, eventId: string): Promise<Event> {
-  await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${eventId} FOR UPDATE`;
-
-  const event = await tx.event.findUnique({ where: { id: eventId } });
-
-  if (event === null) {
-    throw new NotFoundError('That event does not exist.', 'EVENT_NOT_FOUND');
+  /**
+   * One person's bookings, newest first, with each event embedded so the page can be
+   * rendered without a request per row.
+   *
+   * Cancelled bookings are included: this is a history, not a list of live tickets.
+   */
+  async listForUser(userId: string): Promise<BookingWithEvent[]> {
+    return this.db.booking.findMany({
+      where: { userId },
+      include: { event: true },
+      orderBy: { bookedAt: 'desc' },
+    });
   }
 
-  return event;
+  /**
+   * Cancels a booking and returns its tickets to the event.
+   *
+   * Ownership is checked against the caller, not a role: an administrator cannot
+   * cancel somebody else's booking, because the kata says only the person who made
+   * it may.
+   */
+  async cancel(userId: string, bookingId: string): Promise<BookingWithEvent> {
+    return this.db.$transaction(async (tx) => {
+      // An unlocked read, only to learn which event to lock. Ownership is safe to
+      // check from it because a booking never changes hands.
+      const booking = await findBookingOrThrow(tx, bookingId);
+
+      if (booking.userId !== userId) {
+        throw new ForbiddenError('You can only cancel your own bookings.');
+      }
+
+      const event = await lockEvent(tx, booking.eventId);
+
+      // Re-read now that the lock is held. Two simultaneous cancellations of the
+      // same booking queue on the event row, and the second sees CANCELLED here —
+      // which is what stops the tickets being returned twice.
+      const current = await findBookingOrThrow(tx, bookingId);
+
+      assertBookingIsNotAlreadyCancelled(current);
+      assertEventHasNotStarted(event, 'cancelled');
+
+      await tx.event.update({
+        where: { id: event.id },
+        data: { seatsAvailable: { increment: current.tickets } },
+      });
+
+      // A status change, never a delete: bookings are an audit trail.
+      return tx.booking.update({
+        where: { id: bookingId },
+        data: { status: 'CANCELLED', cancelledAt: new Date() },
+        include: { event: true },
+      });
+    });
+  }
 }
 
-/** An event whose date and time have passed cannot be booked. */
-function assertEventHasNotStarted(event: Event): void {
+async function findBookingOrThrow(tx: PrismaTransaction, bookingId: string): Promise<Booking> {
+  const booking = await tx.booking.findUnique({ where: { id: bookingId } });
+
+  if (booking === null) {
+    throw new NotFoundError('That booking does not exist.', 'BOOKING_NOT_FOUND');
+  }
+
+  return booking;
+}
+
+/** An event whose date and time have passed can be neither booked nor cancelled. */
+function assertEventHasNotStarted(event: Event, action: 'booked' | 'cancelled' = 'booked'): void {
   if (event.startsAt.getTime() <= Date.now()) {
     throw new BadRequestError(
-      'This event has already started and can no longer be booked.',
+      `This event has already started and can no longer be ${action}.`,
       'EVENT_ALREADY_STARTED',
     );
   }
@@ -98,4 +146,9 @@ function assertSeatsAreAvailable(event: Event, tickets: number): void {
   }
 }
 
-export { lockEvent };
+/** Cancelling twice would return the same tickets to the event twice. */
+function assertBookingIsNotAlreadyCancelled(booking: Booking): void {
+  if (booking.status === 'CANCELLED') {
+    throw new ConflictError('This booking has already been cancelled.', 'BOOKING_ALREADY_CANCELLED');
+  }
+}
