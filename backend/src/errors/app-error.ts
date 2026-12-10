@@ -48,6 +48,13 @@ export class NotFoundError extends AppError {
   }
 }
 
+/** 413 — the request body is larger than the server accepts. */
+export class PayloadTooLargeError extends AppError {
+  constructor(message = 'The request body is too large.', code = 'PAYLOAD_TOO_LARGE') {
+    super(413, code, message);
+  }
+}
+
 /** 409 — the request conflicts with the current state, e.g. a duplicate key. */
 export class ConflictError extends AppError {
   constructor(message: string, code = 'CONFLICT') {

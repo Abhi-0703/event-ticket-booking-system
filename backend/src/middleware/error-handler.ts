@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 
-import { AppError } from '../errors/app-error.js';
+import { AppError, BadRequestError, PayloadTooLargeError } from '../errors/app-error.js';
 import { ValidationError } from '../errors/validation-error.js';
 
 /**
@@ -14,9 +14,10 @@ import { ValidationError } from '../errors/validation-error.js';
  * Validation failures add `error.details`, listing every offending field so a form
  * can show its messages inline.
  *
- * An `AppError` was thrown on purpose and is safe to report. Anything else is a bug:
- * it is logged in full and reported as a generic 500, so stack traces, SQL and
- * internal identifiers never reach the client.
+ * An `AppError` was thrown on purpose and is safe to report. A few errors we did not
+ * throw are still expected — a client sending broken JSON, say — and are translated
+ * below. Anything left is a bug: it is logged in full and reported as a generic 500,
+ * so stack traces, connection strings and internal identifiers never reach a client.
  */
 export function errorHandler(
   error: unknown,
@@ -24,12 +25,14 @@ export function errorHandler(
   res: Response,
   _next: NextFunction,
 ): void {
-  if (error instanceof AppError) {
-    res.status(error.status).json({
+  const known = error instanceof AppError ? error : translate(error);
+
+  if (known !== undefined) {
+    res.status(known.status).json({
       error: {
-        code: error.code,
-        message: error.message,
-        ...(error instanceof ValidationError ? { details: error.details } : {}),
+        code: known.code,
+        message: known.message,
+        ...(known instanceof ValidationError ? { details: known.details } : {}),
       },
     });
     return;
@@ -43,4 +46,24 @@ export function errorHandler(
       message: 'Something went wrong. Please try again.',
     },
   });
+}
+
+/**
+ * Turns errors raised by Express's body parser into our own.
+ *
+ * Without this they arrive as plain `Error`s and fall through to the 500 branch,
+ * telling a client that sent malformed JSON that the *server* broke. The parser
+ * identifies them with a `type` property.
+ */
+function translate(error: unknown): AppError | undefined {
+  if (!(error instanceof Error)) return undefined;
+
+  switch ((error as { type?: unknown }).type) {
+    case 'entity.parse.failed':
+      return new BadRequestError('The request body is not valid JSON.', 'MALFORMED_JSON');
+    case 'entity.too.large':
+      return new PayloadTooLargeError();
+    default:
+      return undefined;
+  }
 }
