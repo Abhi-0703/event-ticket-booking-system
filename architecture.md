@@ -24,7 +24,7 @@ The driving constraint is **test-driven development**: every business rule arriv
 | Language | TypeScript (strict) | One language across API and UI; the type system documents the domain. |
 | API framework | Express 5 | Minimal and unopinionated, so the layering below is clearly *ours* rather than the framework's. |
 | Database | PostgreSQL 16 | Real server database (the kata forbids in-memory). Gives us `SELECT … FOR UPDATE` row locks, which the seat-booking rule genuinely needs. |
-| ORM | Prisma | Type-safe client generated from one schema file, first-class migrations, readable transactions. |
+| ORM | Prisma 7 | Type-safe client generated from one schema file, first-class migrations, readable transactions. Pinned to 7.10.1 — npm's `latest` tag currently points at an 8.0.0 release candidate. |
 | Validation | Zod | Schemas live at the HTTP boundary and infer TypeScript types, so there is one source of truth per request shape. |
 | Auth | `jsonwebtoken` + `bcrypt` | Stateless JWT access tokens; bcrypt for password hashing. |
 | Backend tests | Vitest + Supertest | Vitest is fast and ESM-native; Supertest drives the real Express app for integration tests. |
@@ -274,6 +274,20 @@ main.tsx → AuthProvider → RouterProvider
 | `JWT_SECRET` | backend | Token signing key. |
 | `JWT_EXPIRES_IN` | backend | Default `7d`. |
 | `PORT` | backend | Default `4000`. |
+| `CORS_ORIGIN` | backend | Allowed origin, default `http://localhost:5173`. |
 | `VITE_API_URL` | frontend | Default `http://localhost:4000`. |
 
-Env vars are parsed once through a Zod schema at boot, so a missing or malformed variable fails fast with a clear message instead of surfacing as a confusing runtime error. `.env.example` is committed; `.env` is git-ignored.
+Env vars are parsed once through a Zod schema (`src/config/env.ts`) at boot, so a missing or malformed variable fails fast with a clear message instead of surfacing as a confusing runtime error. `parseEnv()` is pure and unit-tested; `loadEnv()` memoises the result for application use.
+
+Three files, each with one job:
+
+- **`.env.example`** — committed template. Copy to `.env`.
+- **`.env`** — local development, git-ignored.
+- **`.env.test`** — committed, read only by the test suite. It points at `ticketing_test` and holds local credentials only, so `npm test` works on a fresh clone. Vitest loads it in `vitest.config.ts` and forwards it to the workers, so the suite always talks to the test database whatever `.env` says.
+
+### Prisma 7 specifics
+
+Prisma 7 removed the connection URL from `schema.prisma`. Two consequences:
+
+- The CLI reads it from **`prisma.config.ts`** (which also declares the seed command).
+- The runtime client reaches Postgres through a **driver adapter** — `@prisma/adapter-pg` over `pg` — constructed in `src/lib/prisma.ts` from the validated `DATABASE_URL`.

@@ -5,7 +5,7 @@ booking seats and cancelling bookings, with a React single-page app on top.
 
 Built for the Incubyte TDD kata.
 
-> **Status: in progress.** Phase 0 of 13 complete — see [plan.md](plan.md) for the build order
+> **Status: in progress.** Phase 1 of 13 complete — see [plan.md](plan.md) for the build order
 > and [progress.md](progress.md) for the running log.
 
 ---
@@ -55,6 +55,7 @@ Either way you end up with a `ticketing_dev` database for the app and a separate
 cd backend
 cp .env.example .env
 npm install
+npx prisma migrate dev   # apply the schema
 npm run dev
 ```
 
@@ -78,6 +79,10 @@ npm test              # run the suite once
 npm run test:watch    # re-run on change
 npm run test:coverage # with a coverage report
 ```
+
+The suite runs against the separate `ticketing_test` database, configured in the committed
+`.env.test`. Migrations are applied automatically before the first test, and every table is
+truncated between tests, so no test inherits another's data.
 
 ---
 
@@ -103,10 +108,12 @@ _Added in Phase 12._
 _The full suite output and coverage figures are added in Phase 12. Current state:_
 
 ```
- ✓ tests/integration/health.test.ts (2 tests)
+ ✓ tests/unit/config/env.test.ts        (10 tests)
+ ✓ tests/integration/health.test.ts      (2 tests)
+ ✓ tests/integration/db-harness.test.ts (10 tests)
 
- Test Files  1 passed (1)
-      Tests  2 passed (2)
+ Test Files  3 passed (3)
+      Tests  22 passed (22)
 ```
 
 ---

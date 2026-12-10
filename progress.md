@@ -12,6 +12,42 @@ Newest entry at the top. Each entry: date, phase, what changed, why it matters.
 
 ---
 
+## 2026-12-10 — Phase 1: domain data model
+
+**Status:** done. 6 commits, 22 tests passing, typecheck and lint clean.
+
+The schema, a fail-fast config module and a test harness that guarantees isolation. Two red-green
+pairs: environment validation, then database isolation and schema guarantees.
+
+**Decisions**
+
+- **Prisma pinned to 7.10.1.** npm's `latest` tag for the Prisma CLI currently points at
+  `8.0.0-rc.42`, so a plain `npm install prisma` paired a pre-release CLI with a stable 7.x client.
+  Both are now pinned to the same version.
+- **Unique constraints live in the database.** `Event.code` and `User.email` are unique in Postgres,
+  so duplicates are impossible even if two requests race past a service-layer check. The service
+  check exists to return a friendly 409; the constraint is the backstop. Tested directly.
+- **`.env.test` is committed.** It holds local credentials only, and committing it means `npm test`
+  works on a fresh clone. Vitest loads it and forwards it to the workers, so the suite always hits
+  `ticketing_test` whatever the developer's `.env` says.
+- **`resetDb()` reads table names from the catalogue** instead of hard-coding them, so it will not rot
+  as the schema grows.
+- **`parseEnv()` is pure, `loadEnv()` memoises.** The rules are unit-testable without touching
+  `process.env`, while the application still fails fast at boot.
+
+**Problems hit**
+
+- **Prisma 7 is a bigger break than expected.** `datasource { url = env(...) }` is rejected outright:
+  the URL moved to `prisma.config.ts` for the CLI, and the runtime client now needs a driver adapter
+  (`@prisma/adapter-pg` over `pg`). Read the shipped type definitions to get the config shape right
+  rather than guessing from memory.
+- **`.env.example` advertised a `TEST_DATABASE_URL`** that the chosen `.env.test` approach never
+  reads. Removed before it could mislead anyone following the README.
+
+**Next:** Phase 2 — authentication: register, login, JWT middleware and the admin guard.
+
+---
+
 ## 2026-12-10 — Phase 0: repository & tooling foundation
 
 **Status:** done. 3 commits, suite green (2 tests), typecheck and lint clean.

@@ -42,18 +42,22 @@ suite and at least one commit. Do not start a phase before the previous one's ex
 
 ---
 
-## Phase 1 — Domain data model
+## Phase 1 — Domain data model ✅
 
 **Goal:** the schema and a test harness that resets state cleanly.
 
-- [ ] Prisma init, `DATABASE_URL` wired to the Docker container
-- [ ] `schema.prisma`: `User`, `Event`, `Booking` + `Role`, `Category`, `BookingStatus` enums
-- [ ] First migration (`init`)
-- [ ] Zod-validated env config module (fails fast on a missing variable)
-- [ ] Test helpers: `resetDb()` (truncate all tables), separate test-database URL, global setup that migrates once
-- [ ] Factory helpers: `createUser`, `createAdmin`, `createEvent`
+- [x] Prisma init, `DATABASE_URL` wired to the local database
+- [x] `schema.prisma`: `User`, `Event`, `Booking` + `Role`, `Category`, `BookingStatus` enums
+- [x] First migration (`init`)
+- [x] Zod-validated env config module (fails fast on a missing variable)
+- [x] Test helpers: `resetDb()` (truncate all tables), separate test-database URL, global setup that migrates once
+- [x] Factory helpers: `createUser`, `createAdmin`, `createEvent`
 
-**Exit:** migrations apply to both databases; a throwaway test can write and read a row and the next test sees a clean database.
+**Exit:** ✅ migrations apply to both databases; isolation proven by a test that writes a row and a
+following test that finds the table empty. 22 tests passing.
+
+> **Note:** Prisma 7 moved the connection URL out of `schema.prisma` into `prisma.config.ts`, and the
+> runtime client now needs the `@prisma/adapter-pg` driver adapter. Both are in place.
 
 ---
 
