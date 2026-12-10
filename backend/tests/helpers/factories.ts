@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Event, Prisma, User } from '@prisma/client';
+import type { Booking, Event, Prisma, User } from '@prisma/client';
 
 import { prisma } from '../../src/lib/prisma.js';
 
@@ -49,6 +49,25 @@ export async function createEvent(
       // Defaults to a fresh event with nothing sold; override to simulate sales.
       seatsAvailable: overrides.seatsAvailable ?? totalSeats,
       ...overrides,
+    },
+  });
+}
+
+/**
+ * Writes a booking directly.
+ *
+ * Deliberately bypasses the booking endpoint: a test about *cancelling* should be
+ * able to set up a cancelled booking, or one made at a particular time, without
+ * going through rules that would forbid exactly that.
+ */
+export async function createBooking(
+  input: { userId: string; eventId: string } & Partial<Prisma.BookingUncheckedCreateInput>,
+): Promise<Booking> {
+  return prisma.booking.create({
+    data: {
+      tickets: 1,
+      totalPrice: '50.00',
+      ...input,
     },
   });
 }
