@@ -24,9 +24,13 @@ export function AppShell() {
             </span>
           </NavLink>
 
-          <nav className="flex flex-1 items-center gap-1" aria-label="Main">
+          <nav className="flex flex-1 items-center gap-0.5 sm:gap-1" aria-label="Main">
             <HeaderLink to="/">Events</HeaderLink>
-            <HeaderLink to="/bookings">My bookings</HeaderLink>
+            {/* "My bookings" is too wide at 375px once Manage is also present, so
+                the possessive is dropped on small screens rather than clipped. */}
+            <HeaderLink to="/bookings" shortLabel="Bookings">
+              My bookings
+            </HeaderLink>
             {isAdmin ? <HeaderLink to="/admin/events">Manage</HeaderLink> : null}
           </nav>
 
@@ -56,21 +60,38 @@ export function AppShell() {
   );
 }
 
-function HeaderLink({ to, children }: { to: string; children: string }) {
+function HeaderLink({
+  to,
+  children,
+  shortLabel,
+}: {
+  to: string;
+  children: string;
+  shortLabel?: string;
+}) {
   return (
     <NavLink
       to={to}
       // `end` so "/" is only active on the dashboard itself, not every route.
       end={to === '/'}
       className={({ isActive }) =>
-        `rounded-lg px-2.5 py-2 text-sm font-medium transition sm:px-3 ${
+        // nowrap: at 375px "My bookings" would otherwise wrap onto two lines and
+        // push the header past its fixed height.
+        `rounded-lg px-2 py-2 text-sm font-medium whitespace-nowrap transition sm:px-3 ${
           isActive
             ? 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300'
             : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'
         }`
       }
     >
-      {children}
+      {shortLabel === undefined ? (
+        children
+      ) : (
+        <>
+          <span className="sm:hidden">{shortLabel}</span>
+          <span className="hidden sm:inline">{children}</span>
+        </>
+      )}
     </NavLink>
   );
 }

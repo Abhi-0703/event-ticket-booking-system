@@ -1,27 +1,5 @@
 import { Link } from 'react-router-dom';
 
-import { EmptyState } from '../components/ui/States';
-
-/**
- * Temporary screens for routes whose features arrive in Phases 9–11.
- *
- * They exist now so the router, the guards and the shell can be exercised as a whole
- * rather than tested on faith. Each is replaced by its real page in turn.
- */
-
-function ComingSoon({ title, phase }: { title: string; phase: string }) {
-  return (
-    <EmptyState
-      title={title}
-      description={`This screen is built in ${phase}. The routing, session and layout around it are already in place.`}
-    />
-  );
-}
-
-export function AdminEventsPage() {
-  return <ComingSoon title="Manage events" phase="Phase 11" />;
-}
-
 export function NotFoundPage() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center px-4 text-center">

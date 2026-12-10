@@ -65,6 +65,25 @@ export function hasStarted(iso: string): boolean {
 }
 
 /**
+ * An ISO timestamp as a `<input type="datetime-local">` value.
+ *
+ * That input has no timezone, so it needs the date in the viewer's local time with
+ * the offset already applied — otherwise an event at 19:00 reopens in the form
+ * showing whatever 19:00 UTC is where they are.
+ */
+export function toDateTimeLocal(iso: string): string {
+  const date = new Date(iso);
+  const localMs = date.getTime() - date.getTimezoneOffset() * 60_000;
+
+  return new Date(localMs).toISOString().slice(0, 16);
+}
+
+/** The reverse: a local form value back to an ISO instant. */
+export function fromDateTimeLocal(local: string): string {
+  return new Date(local).toISOString();
+}
+
+/**
  * "in 3 days", "tomorrow", "in 2 hours" — context the absolute date alone does not
  * give at a glance.
  */

@@ -8,7 +8,8 @@ import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { EventsPage } from './pages/EventsPage';
 import { BookingsPage } from './pages/BookingsPage';
-import { AdminEventsPage, NotFoundPage } from './pages/Placeholders';
+import { AdminEventsPage } from './pages/AdminEventsPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 /**
  * Routing and the app-wide providers.

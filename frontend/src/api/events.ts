@@ -15,6 +15,8 @@ export type EventSearchParams = {
   to?: string;
   minPrice?: string;
   maxPrice?: string;
+  /** 'true' also returns events that have already finished — the admin view. */
+  includePast?: 'true' | 'false';
 };
 
 export interface EventInput {
