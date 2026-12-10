@@ -2,7 +2,7 @@ import type { RequestHandler } from 'express';
 
 import { EventService } from '../services/event-service.js';
 import { toPublicEvent } from '../mappers/event.js';
-import type { CreateEventInput, UpdateEventInput } from '../schemas/event.js';
+import type { CreateEventInput, SearchEventsQuery, UpdateEventInput } from '../schemas/event.js';
 
 /**
  * Translates HTTP to the event service and back. No business rules here.
@@ -21,6 +21,12 @@ export class EventController {
 
   listUpcoming: RequestHandler = async (_req, res) => {
     const events = await this.service.listUpcoming();
+
+    res.status(200).json(events.map(toPublicEvent));
+  };
+
+  search: RequestHandler = async (req, res) => {
+    const events = await this.service.search(req.validatedQuery as SearchEventsQuery);
 
     res.status(200).json(events.map(toPublicEvent));
   };

@@ -76,5 +76,45 @@ export const updateEventSchema = z
     'Provide at least one field to update.',
   );
 
+/**
+ * A query string always carries strings, and a search form that submits every field
+ * sends empty ones for the filters the user left alone. Treating `?name=` as "no
+ * name filter" rather than "match the empty name" is what lets the frontend send its
+ * whole form without pruning it first.
+ */
+function blankToUndefined<T extends z.ZodType>(schema: T) {
+  return z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    schema,
+  );
+}
+
+export const searchEventsSchema = z
+  .object({
+    name: blankToUndefined(z.string().trim().max(200).optional()),
+    venue: blankToUndefined(z.string().trim().max(200).optional()),
+    category: blankToUndefined(category.optional()),
+    from: blankToUndefined(startsAt.optional()),
+    to: blankToUndefined(startsAt.optional()),
+    minPrice: blankToUndefined(
+      z.coerce.number().min(0, 'Price cannot be negative.').optional(),
+    ),
+    maxPrice: blankToUndefined(
+      z.coerce.number().min(0, 'Price cannot be negative.').optional(),
+    ),
+  })
+  .refine((query) => query.from === undefined || query.to === undefined || query.from <= query.to, {
+    message: 'The end of the range must not be before its start.',
+    path: ['to'],
+  })
+  .refine(
+    (query) =>
+      query.minPrice === undefined ||
+      query.maxPrice === undefined ||
+      query.minPrice <= query.maxPrice,
+    { message: 'The maximum price must not be below the minimum.', path: ['maxPrice'] },
+  );
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+export type SearchEventsQuery = z.infer<typeof searchEventsSchema>;

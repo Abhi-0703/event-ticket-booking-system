@@ -3,7 +3,8 @@ import type { Event, Prisma, PrismaClient } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { isUniqueConstraintViolation } from '../lib/prisma-errors.js';
 import { ConflictError, NotFoundError } from '../errors/app-error.js';
-import type { CreateEventInput, UpdateEventInput } from '../schemas/event.js';
+import { buildUpcomingEventFilter } from './event-filter.js';
+import type { CreateEventInput, SearchEventsQuery, UpdateEventInput } from '../schemas/event.js';
 
 /**
  * The event catalogue.
@@ -42,8 +43,18 @@ export class EventService {
    * the list the instant it begins — the same boundary the booking rules use.
    */
   async listUpcoming(): Promise<Event[]> {
+    return this.search({});
+  }
+
+  /**
+   * The same catalogue, narrowed by any combination of filters.
+   *
+   * Listing is this with nothing supplied, so the two can never disagree about what
+   * counts as an upcoming event.
+   */
+  async search(query: SearchEventsQuery): Promise<Event[]> {
     return this.db.event.findMany({
-      where: { startsAt: { gt: new Date() } },
+      where: buildUpcomingEventFilter(query),
       orderBy: { startsAt: 'asc' },
     });
   }

@@ -11,6 +11,12 @@ declare global {
     interface Request {
       /** Set by the `authenticate` middleware; absent on unauthenticated routes. */
       user?: PublicUser;
+
+      /**
+       * Set by the `validateQuery` middleware. Express 5 makes `req.query` a getter
+       * with no setter, so the parsed query lives here instead.
+       */
+      validatedQuery?: unknown;
     }
   }
 }

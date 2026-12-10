@@ -24,3 +24,24 @@ export function validateBody(schema: ZodType): RequestHandler {
     next();
   };
 }
+
+/**
+ * Validates the query string and leaves the parsed result on `req.validatedQuery`.
+ *
+ * Express 5 exposes `req.query` through a getter with no setter, so the parsed value
+ * is kept beside it rather than written over it. Handlers read the validated copy,
+ * which has real `Date` and `number` values instead of the strings a URL carries.
+ */
+export function validateQuery(schema: ZodType): RequestHandler {
+  return (req, _res, next) => {
+    const result = schema.safeParse(req.query);
+
+    if (!result.success) {
+      next(new ValidationError(result.error));
+      return;
+    }
+
+    req.validatedQuery = result.data;
+    next();
+  };
+}
