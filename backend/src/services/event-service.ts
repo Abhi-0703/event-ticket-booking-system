@@ -108,6 +108,26 @@ export class EventService {
     await this.db.event.delete({ where: { id } });
   }
 
+  /**
+   * Increases an event's capacity.
+   *
+   * Both counts rise together: `totalSeats` because the venue now holds more, and
+   * `seatsAvailable` because the new seats are unsold. No lock is needed — the
+   * increments become `SET x = x + n` in SQL, which is atomic, and unlike booking
+   * there is no prior read whose result could go stale.
+   */
+  async addSeats(id: string, seats: number): Promise<Event> {
+    await this.findOrThrow(id);
+
+    return this.db.event.update({
+      where: { id },
+      data: {
+        totalSeats: { increment: seats },
+        seatsAvailable: { increment: seats },
+      },
+    });
+  }
+
   async findOrThrow(id: string): Promise<Event> {
     const event = await this.db.event.findUnique({ where: { id } });
 

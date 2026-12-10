@@ -3,6 +3,7 @@ import type { RequestHandler } from 'express';
 import { EventService } from '../services/event-service.js';
 import { toPublicEvent } from '../mappers/event.js';
 import type { CreateEventInput, SearchEventsQuery, UpdateEventInput } from '../schemas/event.js';
+import type { AddSeatsInput } from '../schemas/booking.js';
 
 /**
  * Translates HTTP to the event service and back. No business rules here.
@@ -41,5 +42,12 @@ export class EventController {
     await this.service.delete(req.params.id as string);
 
     res.status(204).send();
+  };
+
+  addSeats: RequestHandler = async (req, res) => {
+    const { seats } = req.body as AddSeatsInput;
+    const event = await this.service.addSeats(req.params.id as string, seats);
+
+    res.status(200).json(toPublicEvent(event));
   };
 }
