@@ -1,0 +1,89 @@
+// Event Ticket Booking System — data model.
+// Reasoning behind these choices lives in ../../architecture.md (§5 Data model).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Prisma 7 no longer accepts a connection URL here — it lives in ../prisma.config.ts
+// for the CLI, and reaches the client through a driver adapter (see src/lib/prisma.ts).
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Category {
+  CONCERT
+  CONFERENCE
+  SPORTS
+  THEATRE
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         Role      @default(USER)
+  createdAt    DateTime  @default(now())
+
+  bookings     Booking[]
+}
+
+model Event {
+  id       String   @id @default(uuid())
+  /// Human-facing business key. Unique in the database, so duplicate codes are
+  /// impossible even if two requests race past the service-layer check.
+  code     String   @unique
+  name     String
+  venue    String
+  category Category
+  /// Date *and* time the event starts. Drives both "upcoming events" and the
+  /// rules forbidding booking or cancelling once an event has begun.
+  startsAt DateTime
+
+  /// Money is never a float. Exact decimal arithmetic, serialised at the edge.
+  ticketPrice    Decimal @db.Decimal(10, 2)
+  /// Kept alongside seatsAvailable so the UI can show "12 of 200 left".
+  /// Adding seats raises both.
+  totalSeats     Int
+  seatsAvailable Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings Booking[]
+
+  @@index([startsAt])
+  @@index([category])
+}
+
+model Booking {
+  id      String @id @default(uuid())
+  userId  String
+  eventId String
+  tickets Int
+
+  /// Denormalised on purpose: the kata requires the price *at the time of booking*,
+  /// so later edits to Event.ticketPrice must not rewrite history.
+  totalPrice Decimal @db.Decimal(10, 2)
+
+  status      BookingStatus @default(CONFIRMED)
+  bookedAt    DateTime      @default(now())
+  cancelledAt DateTime?
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([eventId])
+}
