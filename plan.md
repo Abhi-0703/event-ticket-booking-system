@@ -21,20 +21,24 @@ suite and at least one commit. Do not start a phase before the previous one's ex
 
 ---
 
-## Phase 0 — Repository & tooling foundation
+## Phase 0 — Repository & tooling foundation ✅
 
 **Goal:** an empty-but-real project where a test can fail for the right reason.
 
-- [ ] `git init`; first commit dated today or later (the kata requires a fresh repo)
-- [ ] `.gitignore` (node_modules, dist, .env, coverage, .DS_Store)
-- [ ] Monorepo folders: `backend/`, `frontend/`, `prompts/`
-- [ ] `backend/`: `package.json`, strict `tsconfig.json`, ESLint + Prettier, Vitest, Supertest
-- [ ] `docker-compose.yml` → PostgreSQL 16, exposing `ticketing_dev` and `ticketing_test`
-- [ ] `backend/.env.example` and local `.env`
-- [ ] **RED** `GET /api/health` returns `200 { status: "ok" }` → **GREEN** minimal `app.ts` + `server.ts`
-- [ ] Skeleton `README.md` (title, one-paragraph description, placeholder sections)
+- [x] `git init`; first commit dated today or later (the kata requires a fresh repo)
+- [x] `.gitignore` (node_modules, dist, .env, coverage, .DS_Store)
+- [x] Monorepo folders: `backend/`, `frontend/`, `prompts/`
+- [x] `backend/`: `package.json`, strict `tsconfig.json`, ESLint + Prettier, Vitest, Supertest
+- [x] `docker-compose.yml` → PostgreSQL 16, exposing `ticketing_dev` and `ticketing_test`
+- [x] `backend/.env.example` and local `.env`
+- [x] **RED** `GET /api/health` returns `200 { status: "ok" }` → **GREEN** minimal `app.ts` + `server.ts`
+- [x] Skeleton `README.md` (title, one-paragraph description, placeholder sections)
 
-**Exit:** `docker compose up -d` starts Postgres; `npm test` in `backend/` runs and passes the health test.
+**Exit:** ✅ Postgres running with both databases; `npm test` passes; typecheck and lint clean.
+
+> **Deviation:** Docker is not installed on the dev machine, so Postgres 17 runs natively via
+> Homebrew. `docker-compose.yml` is still committed and is the documented path for reviewers —
+> both give the same role, password and database names, so `.env.example` works either way.
 
 ---
 
