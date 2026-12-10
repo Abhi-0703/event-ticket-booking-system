@@ -1,0 +1,237 @@
+# Build Plan — Event Ticket Booking System
+
+Thirteen phases, executed in order. Each phase is independently shippable: it ends with a green test
+suite and at least one commit. Do not start a phase before the previous one's exit criteria are met.
+
+**Stack:** Express + TypeScript · PostgreSQL + Prisma · React + Vite + Tailwind · Docker Compose
+(see [architecture.md](architecture.md) for the reasoning)
+
+---
+
+## Working rules (apply to every phase)
+
+1. **Red → Green → Refactor, visibly.** Write the failing test, commit it (`test: …`), make it pass,
+   commit (`feat: …`), then refactor and commit (`refactor: …`) when there is something to clean.
+   The commit history *is* a graded deliverable — it has to read like the journey.
+2. **One business rule per test.** The test name states the rule in English.
+3. **AI co-authorship on every AI-assisted commit.** Two blank lines, then the `Co-authored-by:` trailer.
+4. **Log meaningful changes in [progress.md](progress.md)** at the end of each phase — decisions and
+   surprises, not a diff summary.
+5. **Never commit secrets.** `.env` is ignored; `.env.example` is committed.
+
+---
+
+## Phase 0 — Repository & tooling foundation
+
+**Goal:** an empty-but-real project where a test can fail for the right reason.
+
+- [ ] `git init`; first commit dated today or later (the kata requires a fresh repo)
+- [ ] `.gitignore` (node_modules, dist, .env, coverage, .DS_Store)
+- [ ] Monorepo folders: `backend/`, `frontend/`, `prompts/`
+- [ ] `backend/`: `package.json`, strict `tsconfig.json`, ESLint + Prettier, Vitest, Supertest
+- [ ] `docker-compose.yml` → PostgreSQL 16, exposing `ticketing_dev` and `ticketing_test`
+- [ ] `backend/.env.example` and local `.env`
+- [ ] **RED** `GET /api/health` returns `200 { status: "ok" }` → **GREEN** minimal `app.ts` + `server.ts`
+- [ ] Skeleton `README.md` (title, one-paragraph description, placeholder sections)
+
+**Exit:** `docker compose up -d` starts Postgres; `npm test` in `backend/` runs and passes the health test.
+
+---
+
+## Phase 1 — Domain data model
+
+**Goal:** the schema and a test harness that resets state cleanly.
+
+- [ ] Prisma init, `DATABASE_URL` wired to the Docker container
+- [ ] `schema.prisma`: `User`, `Event`, `Booking` + `Role`, `Category`, `BookingStatus` enums
+- [ ] First migration (`init`)
+- [ ] Zod-validated env config module (fails fast on a missing variable)
+- [ ] Test helpers: `resetDb()` (truncate all tables), separate test-database URL, global setup that migrates once
+- [ ] Factory helpers: `createUser`, `createAdmin`, `createEvent`
+
+**Exit:** migrations apply to both databases; a throwaway test can write and read a row and the next test sees a clean database.
+
+---
+
+## Phase 2 — Authentication
+
+**Goal:** register, log in, and protect a route.
+
+- [ ] **RED/GREEN** `POST /api/auth/register` — creates a user, hashes the password, returns token + user
+- [ ] Rejects duplicate email (409), weak/short password (400), malformed email (400)
+- [ ] Never returns `passwordHash` (explicit test)
+- [ ] **RED/GREEN** `POST /api/auth/login` — valid credentials return a token; wrong password and unknown email both return 401 with the *same* message (no user enumeration)
+- [ ] `authenticate` middleware: missing / malformed / expired / tampered token → 401
+- [ ] `requireAdmin` middleware: authenticated non-admin → 403
+- [ ] Registration always creates `USER` — no public route to `ADMIN` (explicit test)
+- [ ] **REFACTOR** extract `lib/password.ts`, `lib/jwt.ts`, `AppError` hierarchy + error middleware
+
+**Exit:** a protected probe route is reachable with a valid token and rejected without one.
+
+---
+
+## Phase 3 — Events CRUD (admin)
+
+**Goal:** admins manage the catalogue; everyone can list it.
+
+- [ ] **RED/GREEN** `POST /api/events` — admin creates an event; returns 201 with the full record
+- [ ] Non-admin → 403; anonymous → 401
+- [ ] **Unique event code**: duplicate `code` → 409 `EVENT_CODE_TAKEN`, nothing written
+- [ ] Field validation: required fields, known category, `ticketPrice >= 0`, `totalSeats >= 1`
+- [ ] **RED/GREEN** `GET /api/events` — upcoming only (`startsAt > now`), soonest first; past events excluded (explicit test)
+- [ ] **RED/GREEN** `PUT /api/events/:id` — admin updates; unknown id → 404; changing `code` to one that exists → 409; keeping its *own* code → allowed (explicit test)
+- [ ] **RED/GREEN** `DELETE /api/events/:id` — admin deletes; unknown id → 404
+- [ ] **REFACTOR** `EventService` free of Express; controllers reduced to mapping
+
+**Exit:** full event lifecycle covered by integration tests, every admin guard asserted.
+
+---
+
+## Phase 4 — Event search
+
+**Goal:** one endpoint, combinable filters.
+
+- [ ] **RED/GREEN** `GET /api/events/search?name=` — case-insensitive partial match
+- [ ] `venue=` partial match · `category=` exact (invalid value → 400)
+- [ ] `from=` / `to=` date range (inclusive bounds; `from` after `to` → 400)
+- [ ] `minPrice=` / `maxPrice=` price range (boundaries inclusive)
+- [ ] Filters combine (explicit multi-filter test); no filters → same as `GET /api/events`
+- [ ] No matches → `200 []`, not 404
+- [ ] Route registered **before** `/api/events/:id`
+- [ ] **REFACTOR** filters built by a single composable `buildEventFilter()`
+
+**Exit:** each filter and at least one combination are tested.
+
+---
+
+## Phase 5 — Booking & seats
+
+**Goal:** the heart of the kata. Correct under concurrency.
+
+- [ ] **RED/GREEN** `POST /api/events/:id/book` with `{ tickets: 2 }` — creates a `CONFIRMED` booking and decrements `seatsAvailable` by 2
+- [ ] Booking record stores user, event, tickets, **price at time of booking × tickets**, booking timestamp, status
+- [ ] Later edits to `Event.ticketPrice` do not change an existing booking's `totalPrice` (explicit test)
+- [ ] **Ticket count rule:** `0`, negative, fractional, non-numeric, and `> seatsAvailable` all → 400 **and `seatsAvailable` is unchanged** (assert the seat count in every one of these tests)
+- [ ] **No past events:** booking an event whose `startsAt` has passed → 400, seats unchanged
+- [ ] Unknown event id → 404; anonymous → 401
+- [ ] **Concurrency:** N parallel bookings against fewer than N seats never oversell — `SELECT … FOR UPDATE` inside a transaction
+- [ ] **RED/GREEN** `POST /api/events/:id/add-seats` with `{ seats: 50 }` — admin only; raises `seatsAvailable` and `totalSeats`; non-positive or fractional → 400
+- [ ] **REFACTOR** `BookingService` with guard functions named after the rules
+
+**Exit:** every business rule in the kata's "Ticket count" and "No past events" bullets has a test, and the oversell test passes repeatedly.
+
+---
+
+## Phase 6 — My bookings & cancellation
+
+**Goal:** close the booking lifecycle.
+
+- [ ] **RED/GREEN** `GET /api/bookings/me` — caller's bookings only, newest first, event details embedded, another user's bookings never leak (explicit test)
+- [ ] **RED/GREEN** `POST /api/bookings/:id/cancel` — marks `CANCELLED`, sets `cancelledAt`, returns the tickets to `seatsAvailable`
+- [ ] A different user cancelling → 403, nothing changes
+- [ ] Cancelling twice → 409, seats returned exactly once (explicit test)
+- [ ] Cancelling after the event has started → 400
+- [ ] Unknown booking id → 404
+- [ ] Cancellation runs in a transaction with the event row locked
+- [ ] **REFACTOR** share the locking helper between book and cancel
+
+**Exit:** the full book → view → cancel → re-cancel-rejected path is covered.
+
+---
+
+## Phase 7 — Backend hardening
+
+**Goal:** the API is finished and demonstrable without the UI.
+
+- [ ] Consistent error envelope across every endpoint (sweep test)
+- [ ] Unhandled errors → 500 with a generic message; real error logged, never returned
+- [ ] CORS configured for the frontend origin; `helmet`; JSON body size limit
+- [ ] `prisma/seed.ts`: one admin, one regular user, ~8 demo events spanning categories, prices and dates (including one sold out and one in the past)
+- [ ] `npm run test:coverage` clean; note the figures for the README
+- [ ] Scripts settled: `dev`, `build`, `start`, `test`, `test:coverage`, `db:migrate`, `db:seed`, `db:reset`
+
+**Exit:** a reviewer can clone, `docker compose up`, migrate, seed, and exercise every endpoint. **The backend is done.**
+
+---
+
+## Phase 8 — Frontend foundation
+
+**Goal:** a styled shell with working auth plumbing — no features yet.
+
+- [ ] Vite + React + TypeScript scaffold in `frontend/`
+- [ ] Tailwind configured; design tokens (colour, spacing, radius) in `index.css`
+- [ ] `api/client.ts`: base URL, `Authorization` header, JSON handling, `ApiError` from the error envelope
+- [ ] `AuthContext`: token + user, rehydrate from `localStorage`, `login` / `register` / `logout` / `isAdmin`; a 401 clears state and redirects
+- [ ] React Router with `ProtectedRoute` and `AdminRoute`
+- [ ] App shell: responsive header with nav, user menu, logout
+- [ ] Base components: `Button`, `Input`, `Select`, `Modal`, `Badge`, `Spinner`, `EmptyState`, `ErrorState`
+- [ ] `useAsync` hook giving every screen the same `{ data, loading, error, reload }`
+
+**Exit:** the app builds, routes guard correctly, and an unauthenticated visit to `/` lands on `/login`.
+
+---
+
+## Phase 9 — Auth screens & events dashboard
+
+- [ ] Register page: name, email, password, confirm; inline field errors; server errors surfaced
+- [ ] Login page; redirect to the originally requested route after success
+- [ ] Events dashboard: responsive card grid — name, code, venue, category badge, date/time, price, seats left
+- [ ] Loading skeletons, empty state, error state with retry
+- [ ] Search & filter bar: text, category, date range, price range; debounced; clear-all; reflected in the URL query string so a filtered view is shareable and survives a refresh
+
+**Exit:** a logged-in user can find any seeded event.
+
+---
+
+## Phase 10 — Booking & my bookings
+
+- [ ] Book button on each card, opening a ticket-picker modal (1 … `seatsAvailable`) showing the running total price
+- [ ] Button disabled with a visible reason when sold out or already started
+- [ ] Optimistic-free flow: submit → success toast → seat count refreshes; server errors shown in the modal
+- [ ] "My Bookings" page: event details, tickets, total price, booked-at, status badge
+- [ ] Cancel button only on bookings that can still be cancelled (confirmed **and** event not started), with a confirmation step
+- [ ] After cancelling: status flips to Cancelled, toast confirms, list refreshes
+
+**Exit:** the complete user journey — register → browse → search → book → view → cancel — works end to end in the browser.
+
+---
+
+## Phase 11 — Admin UI
+
+- [ ] `/admin/events`: table of all events (including past and sold out) with row actions
+- [ ] Create-event form in a modal: all fields, client validation, duplicate-code error surfaced from the API
+- [ ] Edit-event form prefilled from the record
+- [ ] Delete with a confirmation dialog naming the event
+- [ ] Add-seats control per row with inline validation
+- [ ] Admin nav entry visible only to admins; `/admin/*` rejects non-admins client-side **and** the API rejects it server-side (already tested in Phase 3)
+
+**Exit:** an admin can run the whole catalogue from the UI.
+
+---
+
+## Phase 12 — Polish, documentation & submission
+
+- [ ] Responsive pass at 375 / 768 / 1280 px; keyboard focus states; `aria-label`s on icon buttons
+- [ ] Every screen has sensible loading, empty and error states
+- [ ] **README.md** — project explanation; prerequisites; backend setup (docker compose, env, migrate, seed, run); frontend setup; seeded admin and user credentials; API endpoint table; architecture summary linking to `architecture.md`
+- [ ] **Screenshots** of login, dashboard, search, booking modal, my bookings, admin UI — committed under `docs/screenshots/`
+- [ ] **Test report**: paste the `vitest --coverage` output into the README under "Test Report"
+- [ ] **"My AI Usage"** section: tools used, what each was used for, honest reflection on the workflow
+- [ ] **`prompts/`**: export this and every other AI session verbatim — no summarising, no editing (summarised history risks immediate rejection). Redact only credentials, personal data and local file paths
+- [ ] Final history read-through: messages narrate the journey, AI-assisted commits carry the co-author trailer
+- [ ] Submit: public GitHub repo, or `git bundle create <full-name>.bundle --all` then `git bundle verify`
+
+**Exit:** every deliverable in the kata's list is present.
+
+---
+
+## Deliverables checklist (from the kata PDF)
+
+- [ ] Public Git repo link **or** verified `.bundle`
+- [ ] README: explanation · local setup for backend *and* frontend · screenshots · **"My AI Usage"**
+- [ ] Test report showing suite results
+- [ ] `prompts/` with **every** AI session, unedited
+- [ ] Red-Green-Refactor visible in the commit history
+- [ ] `Co-authored-by:` trailer on every AI-assisted commit
+- [ ] Fresh repository, first commit dated after the assessment was received
+- [ ] *(Optional)* deployed live link — out of scope for now; revisit after Phase 12

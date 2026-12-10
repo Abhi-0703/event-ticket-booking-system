@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Environment — never commit real secrets (.env.example is committed)
+.env
+.env.local
+.env.*.local
+
+# Test output
+coverage/
+*.lcov
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Submission bundle
+*.bundle
+
+# The assessment brief itself — Incubyte's document, not ours to redistribute
+*Incubyte Assessment.pdf
+
+# Local Postgres data (if run outside Docker)
+pgdata/

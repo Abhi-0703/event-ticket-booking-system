@@ -1,0 +1,132 @@
+# Event Ticket Booking System
+
+A full-stack event ticket booking system built test-first: a REST API for browsing events,
+booking seats and cancelling bookings, with a React single-page app on top.
+
+Built for the Incubyte TDD kata.
+
+> **Status: in progress.** Phase 0 of 13 complete — see [plan.md](plan.md) for the build order
+> and [progress.md](progress.md) for the running log.
+
+---
+
+## Tech stack
+
+| | |
+| --- | --- |
+| **Backend** | Node.js · TypeScript · Express 5 · Prisma |
+| **Database** | PostgreSQL 16+ |
+| **Frontend** | React · TypeScript · Vite · Tailwind CSS |
+| **Testing** | Vitest · Supertest |
+
+The design decisions and their reasoning live in [architecture.md](architecture.md).
+
+---
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 20 or newer
+- PostgreSQL 16 or newer — natively installed, or via the bundled Docker Compose file
+
+### 1. Start PostgreSQL
+
+**Option A — Docker (nothing else to install):**
+
+```bash
+docker compose up -d
+```
+
+**Option B — native Postgres (macOS / Homebrew):**
+
+```bash
+brew install postgresql@17
+brew services start postgresql@17
+createuser -s ticketing 2>/dev/null; createdb -O ticketing ticketing_dev; createdb -O ticketing ticketing_test
+```
+
+Either way you end up with a `ticketing_dev` database for the app and a separate
+`ticketing_test` database for the suite.
+
+### 2. Run the backend
+
+```bash
+cd backend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+The API listens on <http://localhost:4000>. Check it:
+
+```bash
+curl http://localhost:4000/api/health
+```
+
+### 3. Run the frontend
+
+_Not yet built — arrives in Phase 8._
+
+---
+
+## Testing
+
+```bash
+cd backend
+npm test              # run the suite once
+npm run test:watch    # re-run on change
+npm run test:coverage # with a coverage report
+```
+
+---
+
+## API
+
+_Documented endpoint by endpoint as each phase lands. The full planned surface is in
+[architecture.md](architecture.md#9-api-surface)._
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | — | Liveness probe. |
+
+---
+
+## Screenshots
+
+_Added in Phase 12._
+
+---
+
+## Test Report
+
+_The full suite output and coverage figures are added in Phase 12. Current state:_
+
+```
+ ✓ tests/integration/health.test.ts (2 tests)
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+```
+
+---
+
+## My AI Usage
+
+_This section is a required deliverable and is written up in full in Phase 12. The complete,
+unedited chat history for every session lives in [`prompts/`](prompts/)._
+
+**Tools used so far**
+
+- **Claude (Claude Code)** — planning the architecture and phased build order, scaffolding the
+  project, and pairing on the test-first loop.
+
+**How it is being used**
+
+Each phase starts with me deciding the business rule and the test that proves it; the AI drafts
+boilerplate and implementation against that test, and I review and adjust. Every AI-assisted commit
+carries a `Co-authored-by:` trailer.
+
+**Reflection**
+
+_Written at the end of the project, once there is something honest to say about it._

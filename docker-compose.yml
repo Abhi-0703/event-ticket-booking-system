@@ -1,0 +1,31 @@
+# Optional convenience for reviewers: starts PostgreSQL with both the development
+# and test databases ready.
+#
+#   docker compose up -d
+#
+# Running Postgres natively (e.g. `brew install postgresql@17`) works just as well —
+# see README.md. Either way the connection strings in backend/.env.example apply.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ticketing-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ticketing
+      POSTGRES_PASSWORD: ticketing
+      POSTGRES_DB: ticketing_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # Runs once on first boot to create the separate test database.
+      - ./docker/init-test-db.sh:/docker-entrypoint-initdb.d/init-test-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ticketing -d ticketing_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
