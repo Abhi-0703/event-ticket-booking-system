@@ -12,6 +12,40 @@ Newest entry at the top. Each entry: date, phase, what changed, why it matters.
 
 ---
 
+## 2026-12-10 — Phase 6: my bookings & cancellation
+
+**Status:** done. 2 commits, 191 tests passing, typecheck and lint clean. **All of the kata's backend
+business rules are now implemented.**
+
+**Decisions**
+
+- **`lockEvent` moved to its own module and is shared by booking and cancellation.** Taking the same
+  lock means the two serialise against each other, not just against themselves — a cancellation
+  returning seats cannot interleave with a booking taking them.
+- **`cancel()` reads the booking twice on purpose.** The first read is unlocked and only establishes
+  which event to lock and whether the caller owns it (ownership never changes). The second happens
+  with the lock held, and *that* is what prevents a double refund: simultaneous cancellations queue
+  on the event row and the loser sees `CANCELLED`.
+- **Ownership is the rule, not a role.** An administrator cancelling someone else's booking is
+  refused exactly like any other stranger, because the kata says only the user who made it may cancel.
+- **Cancelling is a status change plus `cancelledAt`, never a delete.** Bookings are an audit trail.
+- **`GET /api/bookings/me` includes cancelled bookings** — it is a history, not a list of live
+  tickets — and embeds the event so the page renders without a request per row.
+
+**Problems hit**
+
+- **A concurrency test that could not fail.** The first simultaneous-cancellation test passed even
+  with the post-lock re-read replaced by the stale one. A diagnostic run showed the bug was real —
+  two cancellations succeeded and the event gained 8 seats instead of 4 — but whether concurrent
+  requests actually overlap is a matter of timing, so one round passed by luck roughly half the time.
+  The test now repeats the scenario over five rounds with eight simultaneous attempts, and fails on
+  every run when the guard is broken. **Lesson: for a concurrency test, "it passes" is not evidence;
+  only "it fails when the guard is removed" is.**
+
+**Next:** Phase 7 — backend hardening, seed data and coverage.
+
+---
+
 ## 2026-12-10 — Phase 5: booking & seat capacity
 
 **Status:** done. 2 commits, 170 tests passing, typecheck and lint clean.

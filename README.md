@@ -5,8 +5,9 @@ booking seats and cancelling bookings, with a React single-page app on top.
 
 Built for the Incubyte TDD kata.
 
-> **Status: in progress.** Phase 5 of 13 complete — see [plan.md](plan.md) for the build order
-> and [progress.md](progress.md) for the running log.
+> **Status: in progress.** Phase 6 of 13 complete — every API endpoint the kata asks for is
+> implemented and tested. See [plan.md](plan.md) for the build order and [progress.md](progress.md)
+> for the running log.
 
 ---
 
@@ -103,6 +104,8 @@ _Documented endpoint by endpoint as each phase lands. The full planned surface i
 | `DELETE` | `/api/events/:id` | admin | 409 if the event has confirmed bookings. |
 | `POST` | `/api/events/:id/book` | user | `{ "tickets": 2 }`. Transactional; cannot oversell. |
 | `POST` | `/api/events/:id/add-seats` | admin | `{ "seats": 50 }`. Raises capacity and availability. |
+| `GET` | `/api/bookings/me` | user | The caller's bookings, newest first, event embedded. |
+| `POST` | `/api/bookings/:id/cancel` | user | Owner only, before the event starts. 409 if already cancelled. |
 
 Protected endpoints expect `Authorization: Bearer <token>`.
 
@@ -138,9 +141,10 @@ _The full suite output and coverage figures are added in Phase 12. Current state
  ✓ tests/integration/events.test.ts            (41 tests)
  ✓ tests/integration/events-search.test.ts     (25 tests)
  ✓ tests/integration/bookings.test.ts          (34 tests)
+ ✓ tests/integration/my-bookings.test.ts       (21 tests)
 
- Test Files  10 passed (10)
-      Tests  170 passed (170)
+ Test Files  11 passed (11)
+      Tests  191 passed (191)
 ```
 
 ---

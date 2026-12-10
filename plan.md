@@ -149,20 +149,25 @@ tested. 136 tests passing.
 
 ---
 
-## Phase 6 — My bookings & cancellation
+## Phase 6 — My bookings & cancellation ✅
 
 **Goal:** close the booking lifecycle.
 
-- [ ] **RED/GREEN** `GET /api/bookings/me` — caller's bookings only, newest first, event details embedded, another user's bookings never leak (explicit test)
-- [ ] **RED/GREEN** `POST /api/bookings/:id/cancel` — marks `CANCELLED`, sets `cancelledAt`, returns the tickets to `seatsAvailable`
-- [ ] A different user cancelling → 403, nothing changes
-- [ ] Cancelling twice → 409, seats returned exactly once (explicit test)
-- [ ] Cancelling after the event has started → 400
-- [ ] Unknown booking id → 404
-- [ ] Cancellation runs in a transaction with the event row locked
-- [ ] **REFACTOR** share the locking helper between book and cancel
+- [x] **RED/GREEN** `GET /api/bookings/me` — caller's bookings only, newest first, event details embedded, another user's bookings never leak (explicit test)
+- [x] **RED/GREEN** `POST /api/bookings/:id/cancel` — marks `CANCELLED`, sets `cancelledAt`, returns the tickets to `seatsAvailable`
+- [x] A different user cancelling → 403, nothing changes
+- [x] Cancelling twice → 409, seats returned exactly once (explicit test)
+- [x] Cancelling after the event has started → 400
+- [x] Unknown booking id → 404
+- [x] Cancellation runs in a transaction with the event row locked
+- [x] **REFACTOR** share the locking helper between book and cancel
 
-**Exit:** the full book → view → cancel → re-cancel-rejected path is covered.
+**Exit:** ✅ 191 tests passing over four consecutive full runs. **The backend's business rules are
+complete** — Phase 7 is hardening and seed data.
+
+> **A weak test was found and strengthened here.** The first version of the simultaneous-cancellation
+> test passed even with the guard removed, because whether concurrent requests overlap is a matter of
+> timing. It now repeats the scenario over several rounds and fails reliably when the guard is broken.
 
 ---
 
