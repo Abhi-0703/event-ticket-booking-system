@@ -4,6 +4,7 @@ import helmet from 'helmet';
 
 import { loadEnv } from './config/env.js';
 import { authRouter } from './routes/auth.js';
+import { eventsRouter } from './routes/events.js';
 import { healthRouter } from './routes/health.js';
 import { notFoundHandler } from './middleware/not-found.js';
 import { errorHandler } from './middleware/error-handler.js';
@@ -25,6 +26,7 @@ export function createApp(): Express {
 
   app.use('/api', healthRouter);
   app.use('/api/auth', authRouter);
+  app.use('/api/events', eventsRouter);
 
   // Terminal middleware — order matters: unmatched routes first, then the
   // single place where every error becomes an HTTP response.
