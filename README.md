@@ -102,6 +102,7 @@ Either way you end up with a `ticketing_dev` database for the app and a separate
 cd backend
 cp .env.example .env
 npm install
+npx prisma generate  # build the database client (needs .env)
 npm run db:migrate   # apply the schema
 npm run db:seed      # demo users and events
 npm run dev
@@ -155,6 +156,9 @@ that has already finished, one free, and one down to its last four seats.
 ---
 
 ## Testing
+
+On a fresh clone, finish the backend setup above first: the tests need the generated
+Prisma client.
 
 ```bash
 cd backend
@@ -289,7 +293,7 @@ Coverage is a by-product here, not the target. What the suite is actually built 
 ### Which tools
 
 **Claude Code** (Anthropic) in the Claude desktop app, running **Claude Opus 5** for most of
-the work and **Claude Sonnet 5.5** for the opening session. No other AI tools were used.
+the work and **Claude Sonnet 5.5** for the opening and closing turns. No other AI tools were used.
 
 The complete, unedited chat history is in [`prompts/`](prompts/) — see
 [prompts/README.md](prompts/README.md) for the format and the two redactions applied.

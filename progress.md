@@ -12,6 +12,39 @@ Newest entry at the top. Each entry: date, phase, what changed, why it matters.
 
 ---
 
+## 2026-12-12 — Fix: a fresh clone could not run
+
+A copy of the repository failed 11 of 14 test files with `Cannot find module
+'.prisma/client/default'`. Prisma 7 no longer generates the client during `migrate`, and the
+README never ran `prisma generate`; it only worked here because this machine already had the
+client. The README now runs it after copying `.env` (generation needs `DATABASE_URL`).
+
+---
+
+## 2026-12-12 — After submission: frontend restyle
+
+**Status:** done and pushed. 221 backend tests still pass; frontend build and lint clean.
+
+The author asked for the frontend to follow a reference design (a flat, editorial look), keeping
+both light and dark modes. Presentation only: no behaviour or API changed.
+
+**Decisions**
+
+- **Hard 1px rules, square panels, pill buttons, uppercase monospace labels.** Space Grotesk for
+  headings, JetBrains Mono for labels, Inter for running text; red as the accent, steel blue for
+  category tags.
+- **Theming rebuilt on semantic tokens.** Values live in `:root` and are swapped in one media query;
+  `@theme inline` points Tailwind at them, so no component needs a `dark:` variant.
+
+**Problems hit**
+
+- **The dialog backdrop was inverted in dark mode.** `bg-ink/55` is near-white there, so opening a
+  dialog washed the page out. A scrim is now black in both themes.
+- **The header overflowed again at 375px**, by 103px, hiding "Sign out". Shortening the wordmark
+  left 11px clipped; tightening nav padding closed it. Zero overflow measured at 375 and 768px.
+
+---
+
 ## 2026-12-12 — Phase 12: polish, documentation & submission
 
 **Status:** done, except the submission itself, which is the author's to make.
