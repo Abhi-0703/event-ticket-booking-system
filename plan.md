@@ -277,14 +277,14 @@ booking-free event succeeded. 221 backend tests passing.
 - [x] Final history read-through: messages narrate the journey, AI-assisted commits carry the co-author trailer
 - [ ] Submit: public GitHub repo, or `git bundle create <full-name>.bundle --all` then `git bundle verify`
 
-**Exit:** every deliverable in the kata's list is present. Overflow measured at zero on every page
-at 375px and 768px. **Submission is the one remaining step, and it is the author's to take.**
+**Exit:** ✅ every deliverable present, and the repository is public. Overflow measured at zero on
+every page at 375px and 768px.
 
 ## Deliverables checklist (from the kata PDF)
 
 Verified against the repository, not assumed:
 
-- [ ] **Public Git repo link or verified `.bundle`** — the one remaining step, and the author's to take
+- [x] **Public Git repo link** — <https://github.com/Abhi-0703/event-ticket-booking-system>
 - [x] **README**: explanation · local setup for backend *and* frontend · screenshots · **"My AI Usage"**
 - [x] **Test report** showing suite results — 221 tests, 99.36% statements, in the README
 - [x] **`prompts/`** with the AI session, unedited — 4,129 lines of JSONL, only the permitted redactions
@@ -293,14 +293,15 @@ Verified against the repository, not assumed:
 - [x] **Fresh repository**, first commit dated after the assessment was received — 2026-12-10
 - [ ] *(Optional)* deployed live link — deliberately out of scope; the core was the priority
 
-### To submit
+### Submitted
 
-Either push to a public GitHub repository, or produce a bundle:
+Pushed to <https://github.com/Abhi-0703/event-ticket-booking-system> — public, 48 commits,
+history intact. GitHub lists two contributors, because the `Co-authored-by:` trailers are
+picked up.
+
+If the bundle route is ever needed instead:
 
 ```bash
 git bundle create <your-full-name>.bundle --all
 git bundle verify <your-full-name>.bundle
 ```
-
-The brief's upload link is the literal placeholder `[upload link]`, so check the email the
-assessment came with for where the bundle goes.

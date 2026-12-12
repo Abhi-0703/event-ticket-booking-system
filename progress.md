@@ -46,9 +46,17 @@ Re-seeding mid-session invalidated the browser's token, and the app logged itsel
 to `/login` — an unplanned confirmation that the 401 handler from Phase 8 behaves as designed
 against a genuinely stale session.
 
-**Remaining:** submission. Either push to a public GitHub repository, or run
-`git bundle create <your-full-name>.bundle --all` and verify it. The brief's upload link is a
-placeholder, so check the assessment email for where the bundle goes.
+**Submitted:** pushed to <https://github.com/Abhi-0703/event-ticket-booking-system>, public,
+48 commits with history intact.
+
+Two notes from the push itself. `gh` was configured for SSH but no key was loaded, so the first
+attempt created the repository and then failed to push; switching the remote to HTTPS with
+`gh auth setup-git` fixed it. And GitHub lists **two contributors** on the repository, because it
+reads the `Co-authored-by:` trailers — which is a pleasant confirmation that the kata's
+AI-attribution requirement was met in a form a reviewer can see at a glance.
+
+The brief's upload link is the literal placeholder `[upload link]`, so if a bundle is ever wanted
+instead, check the email the assessment came with.
 
 ---
 
