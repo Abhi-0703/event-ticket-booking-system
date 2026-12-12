@@ -287,7 +287,7 @@ Verified against the repository, not assumed:
 - [x] **Public Git repo link** — <https://github.com/Abhi-0703/event-ticket-booking-system>
 - [x] **README**: explanation · local setup for backend *and* frontend · screenshots · **"My AI Usage"**
 - [x] **Test report** showing suite results — 221 tests, 99.36% statements, in the README
-- [x] **`prompts/`** with the AI session, unedited — 4,129 lines of JSONL, only the permitted redactions
+- [x] **`prompts/`** with the AI session, unedited — 5,544 lines of JSONL, only the permitted redactions
 - [x] **Red-Green-Refactor visible in the commit history** — 13 `test:` commits, each landing before the `feat:` that makes it pass
 - [x] **`Co-authored-by:` trailer on every AI-assisted commit** — checked: 47 of 47
 - [x] **Fresh repository**, first commit dated after the assessment was received — 2026-12-10

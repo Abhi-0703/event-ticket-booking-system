@@ -12,6 +12,15 @@ Newest entry at the top. Each entry: date, phase, what changed, why it matters.
 
 ---
 
+## 2026-12-12 — Removed the assessment brief from the repository
+
+The exported chat history had the assessment PDF embedded in it, so it was public even though the
+file itself was git-ignored. The attachment was removed from every commit (no conversation text
+changed), along with the app's internal `metadata.json`. Commit dates and messages are unchanged;
+commit IDs from the chat-history commit onward are new.
+
+---
+
 ## 2026-12-12 — Fix: a fresh clone could not run
 
 A copy of the repository failed 11 of 14 test files with `Cannot find module

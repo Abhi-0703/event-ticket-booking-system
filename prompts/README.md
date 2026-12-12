@@ -1,6 +1,6 @@
 # AI chat history
 
-This folder holds the complete, unedited history of the AI sessions used to build this
+This folder holds the history of the AI sessions used to build this
 project, as required by the assessment brief.
 
 ## Files
@@ -8,7 +8,6 @@ project, as required by the assessment brief.
 | File | |
 | --- | --- |
 | `transcript.jsonl` | The full conversation, one JSON object per line. |
-| `metadata.json` | Session metadata produced alongside it. |
 
 ## Tool
 
@@ -19,6 +18,8 @@ file.
 The transcript is Claude Code's own export format, written by the app's
 *Export session* action — not a transcription, summary or reconstruction. Every prompt I
 sent and every response, tool call and tool result is present in order.
+
+The export was taken just before the commit that added it, so the exchange that committed and pushed this copy is not in it.
 
 ## Reading it
 
@@ -34,13 +35,17 @@ jq -r 'select(.type=="user" or .type=="assistant") | .type' prompts/transcript.j
 
 ## Redactions
 
-The brief permits redacting credentials, personal information and local file paths. Exactly
-two substitutions were applied, and nothing else was changed:
+The brief permits redacting credentials, personal information and local file paths. Two
+substitutions were applied:
 
 | Original | Replaced with | Occurrences |
 | --- | --- | --- |
-| My email address | `<email redacted>` | 6 |
-| My macOS username, in file paths and the project directory name | `<user>` | 6,309 |
+| My email address | `<email redacted>` | 39 |
+| My macOS username, in file paths and the project directory name | `<user>` | 8,575 |
+
+One attachment was also removed: the assessment brief PDF, which the app had embedded in one
+message. It is Incubyte's document, not part of this project, and is marked as removed in place.
+No conversation text was changed.
 
 No credentials appear in the transcript — it was checked for API tokens before export. The
 database password visible in it is `ticketing`, the local development credential that is
