@@ -33,7 +33,7 @@ export function AdminEventsPage() {
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Manage events</h1>
-          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1.5 text-sm text-muted">
             The whole catalogue, including events that have already finished.
           </p>
         </div>
@@ -59,9 +59,9 @@ export function AdminEventsPage() {
           {/* A table on wide screens, where the columns line up and comparison is
               easy; stacked cards on narrow ones, where a table would need
               horizontal scrolling to read a single row. */}
-          <div className="hidden overflow-hidden rounded-card border border-slate-200 bg-white shadow-card lg:block dark:border-slate-800 dark:bg-slate-900">
+          <div className="hidden border border-line bg-surface lg:block">
             <table className="w-full text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-left dark:border-slate-800 dark:bg-slate-950/50">
+              <thead className="border-b border-line bg-raised text-left">
                 <tr>
                   <Th>Event</Th>
                   <Th>Starts</Th>
@@ -70,20 +70,20 @@ export function AdminEventsPage() {
                   <th className="px-4 py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+              <tbody className="divide-y divide-hairline">
                 {events?.map((event) => (
                   <tr key={event.id} className={hasStarted(event.startsAt) ? 'opacity-60' : ''}>
                     <td className="px-4 py-3">
                       <div className="font-medium">{event.name}</div>
                       <div className="mt-0.5 flex items-center gap-2">
-                        <span className="font-mono text-xs text-slate-400">{event.code}</span>
+                        <span className="font-mono text-xs text-faint">{event.code}</span>
                         <Badge tone="brand">{categoryLabel(event.category)}</Badge>
                       </div>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {formatDateTime(event.startsAt)}
                       {hasStarted(event.startsAt) ? (
-                        <span className="ml-2 text-xs text-slate-400">finished</span>
+                        <span className="ml-2 text-xs text-faint">finished</span>
                       ) : null}
                     </td>
                     <td className="px-4 py-3 tabular-nums">{formatAmount(event.ticketPrice)}</td>
@@ -103,19 +103,19 @@ export function AdminEventsPage() {
             {events?.map((event) => (
               <li
                 key={event.id}
-                className={`rounded-card border border-slate-200 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900 ${
+                className={`border border-line bg-surface p-4 ${
                   hasStarted(event.startsAt) ? 'opacity-60' : ''
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-medium">{event.name}</p>
-                    <p className="mt-0.5 font-mono text-xs text-slate-400">{event.code}</p>
+                    <p className="mt-0.5 font-mono text-xs text-faint">{event.code}</p>
                   </div>
                   <Badge tone="brand">{categoryLabel(event.category)}</Badge>
                 </div>
 
-                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                <p className="mt-2 text-sm text-muted">
                   {formatDateTime(event.startsAt)} · {formatAmount(event.ticketPrice)}
                 </p>
 
@@ -159,7 +159,7 @@ export function AdminEventsPage() {
 }
 
 function Th({ children }: { children: string }) {
-  return <th className="px-4 py-3 font-medium text-slate-600 dark:text-slate-400">{children}</th>;
+  return <th className="px-4 py-3 font-medium text-muted">{children}</th>;
 }
 
 function SeatsCell({ event }: { event: Event }) {
@@ -173,7 +173,7 @@ function SeatsCell({ event }: { event: Event }) {
       {event.seatsAvailable === 0 ? (
         <Badge tone="danger">Sold out</Badge>
       ) : sold > 0 ? (
-        <span className="text-xs text-slate-400">{sold} sold</span>
+        <span className="text-xs text-faint">{sold} sold</span>
       ) : null}
     </div>
   );
@@ -207,7 +207,7 @@ function RowActions({
       <Button
         variant="ghost"
         size="sm"
-        className="whitespace-nowrap text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:text-rose-400 dark:hover:bg-rose-950"
+        className="whitespace-nowrap text-accent hover:border-accent hover:text-accent"
         onClick={() => onPick({ kind: 'delete', event })}
       >
         Delete

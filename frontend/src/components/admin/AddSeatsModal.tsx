@@ -72,7 +72,7 @@ export function AddSeatsModal({
       }
     >
       <form id="add-seats-form" onSubmit={(formEvent) => void add(formEvent)} noValidate>
-        <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
+        <p className="mb-4 text-sm text-muted">
           Currently {event.seatsAvailable} of {event.totalSeats} available. Adding raises both the
           capacity and the seats on sale.
         </p>

@@ -36,9 +36,9 @@ export function EventFilters({
   return (
     <section
       aria-label="Search and filter events"
-      className="rounded-card border border-slate-200 bg-white p-4 shadow-card sm:p-5 dark:border-slate-800 dark:bg-slate-900"
+      className="border border-line bg-surface p-5 sm:p-6"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
         <div className="flex-1">
           <Input
             label="Search events"
@@ -58,7 +58,9 @@ export function EventFilters({
           >
             Filters
             {advancedInUse ? (
-              <span className="ml-0.5 size-1.5 rounded-full bg-brand-500" aria-label="active" />
+              <span className="text-accent" aria-label="active">
+                *
+              </span>
             ) : null}
           </Button>
 
@@ -73,7 +75,7 @@ export function EventFilters({
       {expanded ? (
         <div
           id="advanced-filters"
-          className="mt-4 grid gap-4 border-t border-slate-200 pt-4 sm:grid-cols-2 lg:grid-cols-3 dark:border-slate-800"
+          className="mt-6 grid gap-5 border-t border-hairline pt-6 sm:grid-cols-2 lg:grid-cols-3"
         >
           <Input
             label="Venue"
@@ -99,7 +101,7 @@ export function EventFilters({
             ))}
           </Select>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-3">
             <Input
               label="From"
               type="date"
@@ -114,7 +116,7 @@ export function EventFilters({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:col-span-2 lg:col-span-1">
+          <div className="grid grid-cols-2 gap-3 sm:col-span-2 lg:col-span-1">
             <Input
               label="Min price"
               type="number"

@@ -8,8 +8,7 @@ const DISMISS_AFTER_MS = 5000;
  * Transient confirmations, shown bottom-right.
  *
  * The container is a live region, so a screen reader hears "Booked 2 tickets" without
- * the focus moving — the user stays where they were. Errors are announced assertively,
- * since they usually mean the thing the user asked for did not happen.
+ * the focus moving — the user stays where they were.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -59,14 +58,12 @@ function ToastCard({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
   return (
     <div
       role={success ? 'status' : 'alert'}
-      className={`pointer-events-auto flex w-full items-start gap-3 rounded-lg px-4 py-3 text-sm shadow-lg sm:w-auto sm:max-w-sm ${
-        success
-          ? 'bg-emerald-600 text-white'
-          : 'bg-rose-600 text-white'
+      className={`pointer-events-auto flex w-full items-start gap-3 border px-4 py-3 text-sm sm:w-auto sm:max-w-sm ${
+        success ? 'border-line bg-ink text-surface' : 'border-accent bg-accent text-on-accent'
       }`}
     >
-      <span aria-hidden="true" className="mt-0.5 shrink-0">
-        {success ? <CheckIcon /> : <AlertIcon />}
+      <span aria-hidden="true" className="font-mono text-xs leading-5 opacity-70">
+        {success ? '//' : '*'}
       </span>
 
       <p className="flex-1">{toast.message}</p>
@@ -75,29 +72,10 @@ function ToastCard({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss"
-        className="-m-1 shrink-0 rounded p-1 opacity-70 transition hover:opacity-100"
+        className="-m-1 shrink-0 p-1 font-mono text-xs opacity-60 transition hover:opacity-100"
       >
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden="true">
-          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
+        ✕
       </button>
     </div>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden="true">
-      <path d="m5 13 4 4L19 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function AlertIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
-      <path d="M12 7.5v5.5M12 16.2v.3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-    </svg>
   );
 }

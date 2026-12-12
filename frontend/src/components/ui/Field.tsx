@@ -24,21 +24,23 @@ function FieldShell({ label, error, hint, children }: FieldShellProps) {
       .join(' ') || undefined;
 
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+    <div className="space-y-2">
+      <label htmlFor={id} className="label-mono block text-muted">
         {label}
       </label>
 
       {children({ id, describedBy, invalid: error !== undefined })}
 
       {hint !== undefined && error === undefined ? (
-        <p id={hintId} className="text-xs text-slate-500 dark:text-slate-400">
+        <p id={hintId} className="font-mono text-[0.6875rem] text-faint">
           {hint}
         </p>
       ) : null}
 
       {error !== undefined ? (
-        <p id={errorId} className="text-xs font-medium text-rose-600 dark:text-rose-400">
+        <p id={errorId} className="flex gap-1.5 font-mono text-[0.6875rem] text-accent">
+          {/* The red asterisk the design uses to flag a note. */}
+          <span aria-hidden="true">*</span>
           {error}
         </p>
       ) : null}
@@ -46,12 +48,13 @@ function FieldShell({ label, error, hint, children }: FieldShellProps) {
   );
 }
 
+/** Square corners and a hard rule — inputs are part of the grid, not floating chips. */
 const control =
-  'w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition ' +
-  'placeholder:text-slate-400 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500';
+  'w-full border bg-surface px-3 py-2.5 text-sm text-ink transition ' +
+  'placeholder:text-faint focus:border-ink';
 
-const normal = 'border-slate-300 dark:border-slate-700';
-const invalidStyles = 'border-rose-400 dark:border-rose-500';
+const normal = 'border-hairline';
+const invalidStyles = 'border-accent';
 
 interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
   label: string;

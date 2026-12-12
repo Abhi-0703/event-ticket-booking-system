@@ -140,7 +140,7 @@ export function EventFormModal({
         {bannerError !== undefined ? (
           <p
             role="alert"
-            className="rounded-lg bg-rose-50 px-3 py-2.5 text-sm text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+            className="flex gap-2 border border-accent bg-accent-soft px-3 py-2.5 text-sm text-accent"
           >
             {bannerError}
           </p>

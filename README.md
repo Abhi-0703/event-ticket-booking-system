@@ -63,7 +63,7 @@ lock and watching them fail**.
 | --- | --- |
 | **Backend** | Node.js · TypeScript · Express 5 · Prisma 7 |
 | **Database** | PostgreSQL 16+ |
-| **Frontend** | React 19 · TypeScript · Vite · Tailwind CSS 4 |
+| **Frontend** | React 19 · TypeScript · Vite · Tailwind CSS 4 · Space Grotesk / JetBrains Mono |
 | **Testing** | Vitest · Supertest |
 
 The reasoning behind each choice is in [architecture.md](architecture.md).
@@ -230,10 +230,14 @@ The build itself is recorded in [plan.md](plan.md) (thirteen phases, each ending
 | **My bookings** | **Admin: manage events** |
 | ![My bookings](docs/screenshots/05-my-bookings.jpg) | ![Manage events](docs/screenshots/06-admin-events.jpg) |
 
-<p align="center">
-  <img src="docs/screenshots/07-mobile.jpg" alt="The dashboard at mobile width" width="300">
-  <br><em>Responsive down to 375px</em>
-</p>
+| | |
+| --- | --- |
+| **Dark mode** | **Mobile** |
+| ![Dark mode](docs/screenshots/08-dark-mode.jpg) | <img src="docs/screenshots/07-mobile.jpg" alt="The dashboard at mobile width" width="260"> |
+
+Dark mode follows the system preference. Both themes come from one set of semantic
+tokens — `surface`, `ink`, `line`, `accent` — swapped wholesale in a media query, so
+components name the *role* rather than restating the palette twice.
 
 ---
 

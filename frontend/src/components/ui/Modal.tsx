@@ -47,23 +47,25 @@ export function Modal({
         // Clicking the backdrop lands on the dialog element itself.
         if (clickEvent.target === ref.current) onClose();
       }}
-      className="m-auto w-[calc(100vw-2rem)] max-w-md rounded-card bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-900/50 backdrop:backdrop-blur-sm dark:bg-slate-900 dark:text-slate-100"
+      // The scrim is black in both themes. `bg-ink/55` would be near-white in dark
+      // mode, washing the page out instead of dimming it behind the dialog.
+      className="m-auto w-[calc(100vw-2rem)] max-w-lg border border-line bg-surface p-0 text-ink backdrop:bg-black/60"
     >
-      <div className="p-6">
-        <h2 id="modal-title" className="text-lg font-semibold">
+      <header className="border-b border-hairline px-6 py-5">
+        <h2 id="modal-title" className="font-display text-xl font-medium">
           {title}
         </h2>
         {description !== undefined ? (
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>
+          <p className="mt-1 font-mono text-xs text-muted">{description}</p>
         ) : null}
+      </header>
 
-        <div className="mt-5">{children}</div>
-      </div>
+      <div className="px-6 py-6">{children}</div>
 
       {footer !== undefined ? (
-        <div className="flex justify-end gap-2 rounded-b-card border-t border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-950/50">
+        <footer className="flex justify-end gap-2 border-t border-hairline bg-raised px-6 py-4">
           {footer}
-        </div>
+        </footer>
       ) : null}
     </dialog>
   );

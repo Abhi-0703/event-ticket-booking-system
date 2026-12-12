@@ -51,7 +51,7 @@ export function LoginPage() {
       footer={
         <>
           New here?{' '}
-          <Link to="/register" className="font-medium text-brand-600 hover:underline dark:text-brand-400">
+          <Link to="/register" className="font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">
             Create an account
           </Link>
         </>
@@ -63,7 +63,7 @@ export function LoginPage() {
         {error !== undefined ? (
           <p
             role="alert"
-            className="rounded-lg bg-rose-50 px-3 py-2.5 text-sm text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+            className="flex gap-2 border border-accent bg-accent-soft px-3 py-2.5 text-sm text-accent"
           >
             {error.message}
           </p>

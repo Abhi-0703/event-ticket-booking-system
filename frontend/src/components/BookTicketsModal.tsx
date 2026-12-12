@@ -94,14 +94,14 @@ export function BookTicketsModal({
         {error !== undefined ? (
           <p
             role="alert"
-            className="rounded-lg bg-rose-50 px-3 py-2.5 text-sm text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+            className="flex gap-2 border border-accent bg-accent-soft px-3 py-2.5 text-sm text-accent"
           >
             {error.message}
           </p>
         ) : null}
 
         <div>
-          <span className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+          <span className="block text-sm font-medium text-ink">
             How many tickets?
           </span>
 
@@ -128,7 +128,7 @@ export function BookTicketsModal({
                 if (!Number.isFinite(requested)) return;
                 setTickets(Math.min(Math.max(1, Math.trunc(requested)), maximum));
               }}
-              className="w-20 rounded-lg border border-slate-300 bg-white px-3 py-2 text-center text-lg font-semibold tabular-nums dark:border-slate-700 dark:bg-slate-950"
+              className="w-20 border border-hairline bg-surface px-3 py-2 text-center font-display text-lg font-medium tabular-nums"
             />
 
             <StepButton
@@ -139,16 +139,16 @@ export function BookTicketsModal({
               +
             </StepButton>
 
-            <span className="text-sm text-slate-500 dark:text-slate-400">
+            <span className="text-sm text-muted">
               {event.seatsAvailable} available
               {maximum < event.seatsAvailable ? ` · ${MAX_PER_BOOKING} max per booking` : ''}
             </span>
           </div>
         </div>
 
-        <dl className="rounded-lg bg-slate-50 px-4 py-3 text-sm dark:bg-slate-950/50">
+        <dl className="border border-hairline bg-raised px-4 py-3 text-sm">
           <div className="flex justify-between">
-            <dt className="text-slate-600 dark:text-slate-400">
+            <dt className="text-muted">
               {formatPrice(event.ticketPrice)} × {tickets}
             </dt>
             <dd className="font-semibold tabular-nums">{formatAmount(total)}</dd>
@@ -176,7 +176,7 @@ function StepButton({
       aria-label={label}
       onClick={onClick}
       disabled={disabled}
-      className="grid size-10 place-items-center rounded-lg border border-slate-300 text-lg font-medium transition hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
+      className="grid size-10 place-items-center border border-line text-lg transition hover:bg-ink hover:text-surface disabled:opacity-30"
     >
       {children}
     </button>

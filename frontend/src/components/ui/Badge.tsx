@@ -2,24 +2,22 @@ import type { ReactNode } from 'react';
 
 type Tone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger';
 
+/**
+ * A small uppercase tag. Outlined rather than filled, so a row of them reads as
+ * annotation on the page rather than competing blocks of colour.
+ */
 const tones: Record<Tone, string> = {
-  neutral: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-  brand: 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300',
-  success: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
-  warning: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-  danger: 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
+  neutral: 'border-hairline bg-raised text-muted',
+  brand: 'border-azure/40 bg-azure-soft text-azure',
+  success: 'border-positive/40 bg-positive-soft text-positive',
+  warning: 'border-caution/40 bg-caution-soft text-caution',
+  danger: 'border-accent/40 bg-accent-soft text-accent',
 };
 
-export function Badge({
-  tone = 'neutral',
-  children,
-}: {
-  tone?: Tone;
-  children: ReactNode;
-}) {
+export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${tones[tone]}`}
+      className={`inline-flex items-center border px-2 py-0.5 font-mono text-[0.6875rem] font-medium tracking-[0.08em] uppercase ${tones[tone]}`}
     >
       {children}
     </span>

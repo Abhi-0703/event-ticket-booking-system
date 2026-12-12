@@ -65,7 +65,7 @@ export function BookingsPage() {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">My bookings</h1>
-        <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1.5 text-sm text-muted">
           Everything you’ve booked, including bookings you’ve cancelled.
         </p>
       </header>
@@ -84,7 +84,7 @@ export function BookingsPage() {
           action={
             <Link
               to="/"
-              className="inline-flex items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400"
+              className="inline-flex items-center justify-center rounded-full border border-ink bg-ink px-5 py-2.5 font-mono text-xs font-medium tracking-[0.12em] text-surface uppercase transition hover:bg-transparent hover:text-ink"
             >
               Browse events
             </Link>
@@ -122,7 +122,7 @@ export function BookingsPage() {
           </>
         }
       >
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm text-muted">
           The tickets go back on sale immediately, and this cannot be undone — you would need to
           book again, if seats are still available.
         </p>
@@ -137,10 +137,10 @@ function BookingRow({ booking, onCancel }: { booking: Booking; onCancel: () => v
 
   return (
     <li
-      className={`rounded-card border bg-white p-5 shadow-card dark:bg-slate-900 ${
+      className={`border bg-surface p-5 ${
         cancelled
-          ? 'border-slate-200 opacity-70 dark:border-slate-800'
-          : 'border-slate-200 dark:border-slate-800'
+          ? 'border-hairline opacity-60'
+          : 'border-hairline'
       }`}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -155,18 +155,18 @@ function BookingRow({ booking, onCancel }: { booking: Booking; onCancel: () => v
           </div>
 
           <h2
-            className={`mt-3 text-lg font-semibold ${cancelled ? 'text-slate-500 line-through dark:text-slate-400' : ''}`}
+            className={`mt-3 text-lg font-semibold ${cancelled ? 'text-faint line-through' : ''}`}
           >
             {booking.event?.name ?? 'Event unavailable'}
           </h2>
 
           {booking.event !== undefined ? (
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-sm text-muted">
               {booking.event.venue} · {formatDateTime(booking.event.startsAt)}
             </p>
           ) : null}
 
-          <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-3 text-sm text-muted">
             Booked {formatDateTime(booking.bookedAt)}
             {cancelled && booking.cancelledAt !== null
               ? ` · cancelled ${formatDateTime(booking.cancelledAt)}`
@@ -179,7 +179,7 @@ function BookingRow({ booking, onCancel }: { booking: Booking; onCancel: () => v
             <p className="text-xl font-semibold tabular-nums">
               {formatAmount(booking.totalPrice)}
             </p>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-muted">
               {booking.tickets} ticket{booking.tickets === 1 ? '' : 's'}
             </p>
           </div>
@@ -191,7 +191,7 @@ function BookingRow({ booking, onCancel }: { booking: Booking; onCancel: () => v
           ) : (
             // No button at all rather than a disabled one: there is nothing the
             // user can do here, so the state is stated as a fact.
-            <span className="text-xs text-slate-400 dark:text-slate-500">{blocked}</span>
+            <span className="text-xs text-faint">{blocked}</span>
           )}
         </div>
       </div>

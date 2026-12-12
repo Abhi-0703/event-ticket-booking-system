@@ -52,7 +52,7 @@ export function EventsPage() {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Upcoming events</h1>
-        <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1.5 text-sm text-muted">
           Browse what’s on and book your seats.
         </p>
       </header>
