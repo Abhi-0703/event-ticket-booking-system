@@ -265,29 +265,42 @@ booking-free event succeeded. 221 backend tests passing.
 
 ---
 
-## Phase 12 — Polish, documentation & submission
+## Phase 12 — Polish, documentation & submission ✅
 
-- [ ] Responsive pass at 375 / 768 / 1280 px; keyboard focus states; `aria-label`s on icon buttons
-- [ ] Every screen has sensible loading, empty and error states
-- [ ] **README.md** — project explanation; prerequisites; backend setup (docker compose, env, migrate, seed, run); frontend setup; seeded admin and user credentials; API endpoint table; architecture summary linking to `architecture.md`
-- [ ] **Screenshots** of login, dashboard, search, booking modal, my bookings, admin UI — committed under `docs/screenshots/`
-- [ ] **Test report**: paste the `vitest --coverage` output into the README under "Test Report"
-- [ ] **"My AI Usage"** section: tools used, what each was used for, honest reflection on the workflow
-- [ ] **`prompts/`**: export this and every other AI session verbatim — no summarising, no editing (summarised history risks immediate rejection). Redact only credentials, personal data and local file paths
-- [ ] Final history read-through: messages narrate the journey, AI-assisted commits carry the co-author trailer
+- [x] Responsive pass at 375 / 768 / 1280 px; keyboard focus states; `aria-label`s on icon buttons
+- [x] Every screen has sensible loading, empty and error states
+- [x] **README.md** — project explanation; prerequisites; backend setup (docker compose, env, migrate, seed, run); frontend setup; seeded admin and user credentials; API endpoint table; architecture summary linking to `architecture.md`
+- [x] **Screenshots** of login, dashboard, search, booking modal, my bookings, admin UI — committed under `docs/screenshots/`
+- [x] **Test report**: the `vitest --coverage` output in the README under "Test Report"
+- [x] **"My AI Usage"** section: tools used, what each was used for, honest reflection on the workflow
+- [x] **`prompts/`**: the session exported verbatim, with only the permitted redactions
+- [x] Final history read-through: messages narrate the journey, AI-assisted commits carry the co-author trailer
 - [ ] Submit: public GitHub repo, or `git bundle create <full-name>.bundle --all` then `git bundle verify`
 
-**Exit:** every deliverable in the kata's list is present.
-
----
+**Exit:** every deliverable in the kata's list is present. Overflow measured at zero on every page
+at 375px and 768px. **Submission is the one remaining step, and it is the author's to take.**
 
 ## Deliverables checklist (from the kata PDF)
 
-- [ ] Public Git repo link **or** verified `.bundle`
-- [ ] README: explanation · local setup for backend *and* frontend · screenshots · **"My AI Usage"**
-- [ ] Test report showing suite results
-- [ ] `prompts/` with **every** AI session, unedited
-- [ ] Red-Green-Refactor visible in the commit history
-- [ ] `Co-authored-by:` trailer on every AI-assisted commit
-- [ ] Fresh repository, first commit dated after the assessment was received
-- [ ] *(Optional)* deployed live link — out of scope for now; revisit after Phase 12
+Verified against the repository, not assumed:
+
+- [ ] **Public Git repo link or verified `.bundle`** — the one remaining step, and the author's to take
+- [x] **README**: explanation · local setup for backend *and* frontend · screenshots · **"My AI Usage"**
+- [x] **Test report** showing suite results — 221 tests, 99.36% statements, in the README
+- [x] **`prompts/`** with the AI session, unedited — 4,129 lines of JSONL, only the permitted redactions
+- [x] **Red-Green-Refactor visible in the commit history** — 13 `test:` commits, each landing before the `feat:` that makes it pass
+- [x] **`Co-authored-by:` trailer on every AI-assisted commit** — checked: 47 of 47
+- [x] **Fresh repository**, first commit dated after the assessment was received — 2026-12-10
+- [ ] *(Optional)* deployed live link — deliberately out of scope; the core was the priority
+
+### To submit
+
+Either push to a public GitHub repository, or produce a bundle:
+
+```bash
+git bundle create <your-full-name>.bundle --all
+git bundle verify <your-full-name>.bundle
+```
+
+The brief's upload link is the literal placeholder `[upload link]`, so check the email the
+assessment came with for where the bundle goes.

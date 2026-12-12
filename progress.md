@@ -12,6 +12,46 @@ Newest entry at the top. Each entry: date, phase, what changed, why it matters.
 
 ---
 
+## 2026-12-12 — Phase 12: polish, documentation & submission
+
+**Status:** done, except the submission itself, which is the author's to make.
+
+**What landed**
+
+- **Responsive pass measured, not eyeballed.** Every page checked at 375px, 768px and 1280px by
+  comparing `scrollWidth` to `clientWidth`: zero overflow everywhere.
+- **Seven screenshots** under `docs/screenshots/`, 188 KB in total, taken against freshly seeded
+  data so they match what a reviewer sees.
+- **README rewritten** as the front door: what it does, the business-rule table, setup for both
+  halves, demo credentials, the API table, the test report and "My AI Usage".
+- **`prompts/`** holds the session exported verbatim through the app's own Export action — 4,129
+  lines of JSONL — plus a note on the format and the redactions.
+
+**Decisions**
+
+- **The transcript was checked for secrets before being committed.** The first line carries a
+  `credential` key, which turned out to be the literal string `'login'` — an auth-method label, not
+  a token. A scan for `sk-ant-` patterns found nothing.
+- **Only the two permitted redactions were applied**: the author's email (6 occurrences) and macOS
+  username in file paths and the project directory name (6,309). Verified at zero afterwards, and
+  the file still parses as valid JSONL. Nothing was summarised, edited or converted — the brief
+  warns that doing so risks immediate rejection.
+- **Screenshots were retaken after a mis-click.** While capturing the booking dialog I clicked
+  Confirm instead of Cancel and created a real booking, so the database was re-seeded and the
+  affected screenshots retaken rather than shipping an inconsistent state.
+
+**Noticed in passing**
+
+Re-seeding mid-session invalidated the browser's token, and the app logged itself out and redirected
+to `/login` — an unplanned confirmation that the 401 handler from Phase 8 behaves as designed
+against a genuinely stale session.
+
+**Remaining:** submission. Either push to a public GitHub repository, or run
+`git bundle create <your-full-name>.bundle --all` and verify it. The brief's upload link is a
+placeholder, so check the assessment email for where the bundle goes.
+
+---
+
 ## 2026-12-11 — Phase 11: admin UI
 
 **Status:** done. 3 commits, 221 backend tests, build and lint clean. **Every feature the kata asks

@@ -5,10 +5,55 @@ booking seats and cancelling bookings, with a React single-page app on top.
 
 Built for the Incubyte TDD kata.
 
-> **Status: in progress.** Phase 11 of 13 complete — **every feature the kata asks for is built**:
-> 221 backend tests at 99% statement coverage, the full customer journey, and the admin UI. What
-> remains is polish, screenshots and the submission checklist.
-> See [plan.md](plan.md) for the build order and [progress.md](progress.md) for the running log.
+![The events dashboard](docs/screenshots/02-dashboard.jpg)
+
+---
+
+## Contents
+
+- [What it does](#what-it-does)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Testing](#testing)
+- [API](#api)
+- [Architecture](#architecture)
+- [Screenshots](#screenshots)
+- [Test report](#test-report)
+- [My AI Usage](#my-ai-usage)
+
+---
+
+## What it does
+
+**For everyone**
+
+- Register and sign in; sessions are JWT-based and survive a refresh.
+- Browse upcoming events, or search by name, venue, category, date range and price — in any
+  combination. A filtered view's URL can be shared and reopened.
+- Book tickets through a picker that shows the running total and refuses more seats than
+  remain.
+- Review every booking, live and cancelled, and cancel the ones that can still be cancelled.
+
+**For administrators**
+
+- Manage the whole catalogue, finished events included.
+- Create and edit events, add seats, and delete events that nobody has booked.
+
+**The business rules, all enforced on the server**
+
+| Rule | How it is kept |
+| --- | --- |
+| Event codes are unique | Unique index in Postgres, plus a service check for a friendly 409 |
+| Tickets must be a whole number ≥ 1, no more than the seats available | Validated before any write, so a rejected request provably leaves the seat count untouched |
+| An event that has started cannot be booked | Checked inside the booking transaction |
+| A booking records who, what, how many, the price **at the time of booking**, when, and its status | `totalPrice` is denormalised so later repricing cannot rewrite history |
+| Only the person who booked may cancel, only before the event starts, and only once | Ownership checked against the caller — not a role, so administrators cannot cancel for others |
+| Cancelling returns the tickets | Done atomically with the status change |
+
+Concurrency is taken seriously: booking and cancelling both run in a transaction holding
+`SELECT … FOR UPDATE` on the event row, so simultaneous requests queue rather than both
+reading the same seat count. There are tests for it, and they were checked by **removing the
+lock and watching them fail**.
 
 ---
 
@@ -16,12 +61,12 @@ Built for the Incubyte TDD kata.
 
 | | |
 | --- | --- |
-| **Backend** | Node.js · TypeScript · Express 5 · Prisma |
+| **Backend** | Node.js · TypeScript · Express 5 · Prisma 7 |
 | **Database** | PostgreSQL 16+ |
-| **Frontend** | React · TypeScript · Vite · Tailwind CSS |
+| **Frontend** | React 19 · TypeScript · Vite · Tailwind CSS 4 |
 | **Testing** | Vitest · Supertest |
 
-The design decisions and their reasoning live in [architecture.md](architecture.md).
+The reasoning behind each choice is in [architecture.md](architecture.md).
 
 ---
 
@@ -68,6 +113,22 @@ The API listens on <http://localhost:4000>. Check it:
 curl http://localhost:4000/api/health
 ```
 
+### 3. Run the frontend
+
+In a second terminal, with the API already running:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173> and sign in with one of the demo accounts below.
+
+> The dev server pins port 5173, because that is the origin the backend allows through CORS.
+> If you need a different one, set `CORS_ORIGIN` in `backend/.env` and `VITE_API_URL` in
+> `frontend/.env` to match.
+
 ### Demo accounts
 
 `npm run db:seed` creates two accounts, both with the password `Password123!`:
@@ -91,22 +152,6 @@ that has already finished, one free, and one down to its last four seats.
 | `npm run db:reset` | Drop, re-migrate and re-seed. |
 | `npm run db:studio` | Browse the data in Prisma Studio. |
 
-### 3. Run the frontend
-
-In a second terminal, with the API already running:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open <http://localhost:5173> and sign in with one of the demo accounts above.
-
-> The dev server pins port 5173, because that is the origin the backend allows through CORS.
-> If you need a different one, set `CORS_ORIGIN` in `backend/.env` and `VITE_API_URL` in
-> `frontend/.env` to match.
-
 ---
 
 ## Testing
@@ -126,8 +171,7 @@ truncated between tests, so no test inherits another's data.
 
 ## API
 
-_Documented endpoint by endpoint as each phase lands. The full planned surface is in
-[architecture.md](architecture.md#9-api-surface)._
+Protected endpoints expect `Authorization: Bearer <token>`.
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
@@ -144,8 +188,6 @@ _Documented endpoint by endpoint as each phase lands. The full planned surface i
 | `GET` | `/api/bookings/me` | user | The caller's bookings, newest first, event embedded. |
 | `POST` | `/api/bookings/:id/cancel` | user | Owner only, before the event starts. 409 if already cancelled. |
 
-Protected endpoints expect `Authorization: Bearer <token>`.
-
 Every failure uses one envelope, so a client can branch on `error.code` and display
 `error.message`:
 
@@ -153,73 +195,146 @@ Every failure uses one envelope, so a client can branch on `error.code` and disp
 { "error": { "code": "EMAIL_TAKEN", "message": "An account with this email already exists." } }
 ```
 
-Validation failures add a `details` array naming each offending field, for inline form errors.
+Validation failures add a `details` array naming each offending field, so a form can show
+its messages inline rather than in a banner.
+
+---
+
+## Architecture
+
+```
+route → validate(schema) → controller → service → prisma → postgres
+```
+
+The rule that keeps this honest: **services never import Express and never see `req`/`res`.**
+They take plain arguments and return plain objects or throw an `AppError` that carries its
+own HTTP status. That is what makes the business rules testable without HTTP, and it keeps
+the error middleware as the single place that knows about HTTP responses.
+
+Full detail — data model, the booking transaction, the auth design, the testing
+strategy — is in [architecture.md](architecture.md).
+
+The build itself is recorded in [plan.md](plan.md) (thirteen phases, each ending green) and
+[progress.md](progress.md) (what was decided, what went wrong, and what was learned).
 
 ---
 
 ## Screenshots
 
-_Added in Phase 12._
+| | |
+| --- | --- |
+| **Sign in** | **Events dashboard** |
+| ![Sign in](docs/screenshots/01-login.jpg) | ![Events dashboard](docs/screenshots/02-dashboard.jpg) |
+| **Search and filters** | **Booking a ticket** |
+| ![Search and filters](docs/screenshots/03-search-filters.jpg) | ![Booking dialog](docs/screenshots/04-booking-modal.jpg) |
+| **My bookings** | **Admin: manage events** |
+| ![My bookings](docs/screenshots/05-my-bookings.jpg) | ![Manage events](docs/screenshots/06-admin-events.jpg) |
+
+<p align="center">
+  <img src="docs/screenshots/07-mobile.jpg" alt="The dashboard at mobile width" width="300">
+  <br><em>Responsive down to 375px</em>
+</p>
 
 ---
 
-## Test Report
+## Test report
 
-`npm run test:coverage`, backend complete:
+`npm run test:coverage`, on the finished backend:
 
 ```
- ✓ tests/unit/config/env.test.ts               (10 tests)
- ✓ tests/unit/lib/password.test.ts              (6 tests)
- ✓ tests/unit/lib/jwt.test.ts                   (6 tests)
- ✓ tests/unit/lib/prisma-errors.test.ts         (6 tests)
- ✓ tests/unit/services/race-conditions.test.ts  (4 tests)
- ✓ tests/integration/health.test.ts             (2 tests)
- ✓ tests/integration/db-harness.test.ts        (10 tests)
- ✓ tests/integration/auth.test.ts              (21 tests)
- ✓ tests/integration/auth-middleware.test.ts   (16 tests)
- ✓ tests/integration/events.test.ts            (41 tests)
- ✓ tests/integration/events-search.test.ts     (25 tests)
- ✓ tests/integration/bookings.test.ts          (34 tests)
- ✓ tests/integration/my-bookings.test.ts       (21 tests)
- ✓ tests/integration/error-handling.test.ts    (15 tests)
+ ✓ tests/integration/auth.test.ts             (21 tests)
+ ✓ tests/integration/events.test.ts           (41 tests)
+ ✓ tests/integration/bookings.test.ts         (34 tests)
+ ✓ tests/unit/lib/password.test.ts             (6 tests)
+ ✓ tests/integration/my-bookings.test.ts      (21 tests)
+ ✓ tests/integration/events-search.test.ts    (29 tests)
+ ✓ tests/integration/error-handling.test.ts   (15 tests)
+ ✓ tests/integration/auth-middleware.test.ts  (16 tests)
+ ✓ tests/integration/db-harness.test.ts       (10 tests)
+ ✓ tests/unit/services/race-conditions.test.ts (4 tests)
+ ✓ tests/integration/health.test.ts            (2 tests)
+ ✓ tests/unit/lib/jwt.test.ts                  (6 tests)
+ ✓ tests/unit/config/env.test.ts              (10 tests)
+ ✓ tests/unit/lib/prisma-errors.test.ts        (6 tests)
 
  Test Files  14 passed (14)
-      Tests  217 passed (217)
+      Tests  221 passed (221)
 
 -------------------|---------|----------|---------|---------|
 File               | % Stmts | % Branch | % Funcs | % Lines |
 -------------------|---------|----------|---------|---------|
-All files          |   99.36 |    95.83 |     100 |   99.36 |
+All files          |   99.36 |     95.9 |     100 |   99.36 |
 -------------------|---------|----------|---------|---------|
 ```
 
 Coverage is a by-product here, not the target. What the suite is actually built around:
 
 - **Every business rule in the kata has a test**, named after the rule in English.
-- **Rejected requests assert that nothing changed** — the seat count and the booking table — not
-  merely that the status was 400.
-- **The concurrency guarantees were verified by breaking them.** Each lock was removed and the
-  relevant test watched to fail before being restored; one test that passed anyway was strengthened
-  until it failed reliably. For a concurrency test, passing is not evidence.
+- **Rejected requests assert that nothing changed** — the seat count and the booking
+  table — not merely that the status was 400. A rule that returns 400 but still moves the
+  counter would sail through a status-only test.
+- **The concurrency guarantees were verified by breaking them.** Each lock was removed and
+  the relevant test watched to fail before being restored. One test passed anyway, which
+  meant it was not testing what it claimed; it was strengthened until it failed reliably.
+  For a concurrency test, passing is not evidence.
 
 ---
 
 ## My AI Usage
 
-_This section is a required deliverable and is written up in full in Phase 12. The complete,
-unedited chat history for every session lives in [`prompts/`](prompts/)._
+### Which tools
 
-**Tools used so far**
+**Claude Code** (Anthropic) in the Claude desktop app, running **Claude Opus 5** for most of
+the work and **Claude Sonnet 5.5** for the opening session. No other AI tools were used.
 
-- **Claude (Claude Code)** — planning the architecture and phased build order, scaffolding the
-  project, and pairing on the test-first loop.
+The complete, unedited chat history is in [`prompts/`](prompts/) — see
+[prompts/README.md](prompts/README.md) for the format and the two redactions applied.
 
-**How it is being used**
+### How I used it
 
-Each phase starts with me deciding the business rule and the test that proves it; the AI drafts
-boilerplate and implementation against that test, and I review and adjust. Every AI-assisted commit
-carries a `Co-authored-by:` trailer.
+I worked in a planning-first loop rather than asking for features one at a time.
 
-**Reflection**
+1. **Planning.** I had Claude read the brief and asked it to interrogate me on the choices
+   that mattered — stack, database, repo layout, scope — before writing anything. That
+   produced [plan.md](plan.md), [architecture.md](architecture.md) and
+   [progress.md](progress.md), which then governed the rest of the build.
+2. **Phase by phase, test-first.** Each of the thirteen phases started with me approving the
+   phase, then Claude writing the failing tests, confirming they failed for the right reason,
+   implementing, and committing the red and green steps separately. The commit history shows
+   this directly.
+3. **Review at the decision points.** I pushed back where the design mattered: whether to
+   refuse deleting an event with bookings, whether seat counts belong in the update endpoint,
+   how the booking lock should work. Claude's reasoning on those is in the commit messages
+   and in progress.md, which is where I would want a reviewer to look.
+4. **Verification in a real browser.** Every frontend phase ended with the app driven
+   end-to-end — registering, searching, booking, cancelling — rather than being declared done
+   because it compiled.
 
-_Written at the end of the project, once there is something honest to say about it._
+Every AI-assisted commit carries a `Co-authored-by:` trailer, as the brief requires.
+
+### Reflection
+
+The honest summary is that **AI moved the bottleneck from typing to judgement**, and the
+judgement calls are where the project was actually won or lost.
+
+What it was unambiguously good at: boilerplate, Prisma schema syntax, Tailwind class soup,
+and the dozens of small decisions that are tedious rather than interesting. It also caught
+things I would have missed — a `Boolean("false")` coercion trap, an `erasableSyntaxOnly`
+incompatibility, a `.env.example` documenting a variable nothing read.
+
+What needed me: deciding that *a passing concurrency test is not evidence*. The suite was
+green, and twice that green was false. Removing the lock and watching the tests fail turned
+up a real double-refund bug that a passing test had been hiding. No amount of generated code
+would have found that; it came from asking "how would I know if this were wrong?"
+
+Two habits made the difference, and I would keep both:
+
+- **Break the guard to test the test.** Applied to every concurrency guarantee here. One of
+  the two tests was too weak and had to be rewritten.
+- **Measure rather than eyeball.** A mobile screenshot looked slightly off; comparing
+  `scrollWidth` to `clientWidth` found 17px of header overflow and 49px in the admin row
+  actions. The first attempted fix made it worse, which only the measurement revealed.
+
+The failure mode to watch for is plausibility. AI-written code reads well, so it invites
+less scrutiny than code you struggled over — which is exactly backwards. Keeping a written
+plan and a progress log was what kept me reviewing intent rather than just reading diffs.
